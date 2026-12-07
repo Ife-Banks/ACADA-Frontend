@@ -13,7 +13,19 @@ export default function PlatformLayout({
     <div className="platform-shell">
       <PlatformSidebar />
       <main className="platform-main">
-        <div className="platform-content">{children}</div>
+        <div className="platform-content">
+          <header className="platform-workspace-bar">
+            <div className="platform-workspace-context">
+              <span className="platform-workspace-mark">A</span>
+              <div>
+                <p>ACADA <span>/</span> Platform administration</p>
+                <small>Manage societies across the platform</small>
+              </div>
+            </div>
+            <span className="platform-scope-badge">Global workspace</span>
+          </header>
+          {children}
+        </div>
       </main>
     </div>
   );

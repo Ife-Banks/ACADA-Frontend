@@ -77,18 +77,19 @@ function Stat({
   value,
   hint,
   delay,
+  onClick,
+  active = false,
 }: {
   icon: React.ElementType;
   label: string;
   value: React.ReactNode;
   hint?: string;
   delay: number;
+  onClick?: () => void;
+  active?: boolean;
 }) {
-  return (
-    <div
-      className="platform-stat-card"
-      style={{ animationDelay: `${delay}ms` }}
-    >
+  const contents = (
+    <>
       <div className="platform-stat-icon">
         <Icon className="w-5 h-5" />
       </div>
@@ -97,7 +98,25 @@ function Stat({
         <p className="text-xs font-semibold text-muted-foreground mt-0.5">{label}</p>
         {hint && <p className="text-[10px] text-muted-foreground/70 mt-0.5">{hint}</p>}
       </div>
-    </div>
+    </>
+  );
+
+  return (
+    onClick ? (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={active}
+        className={`platform-stat-card platform-stat-filter${active ? " is-active" : ""}`}
+        style={{ animationDelay: `${delay}ms` }}
+      >
+        {contents}
+      </button>
+    ) : (
+      <div className="platform-stat-card" style={{ animationDelay: `${delay}ms` }}>
+        {contents}
+      </div>
+    )
   );
 }
 
@@ -168,6 +187,11 @@ export function TenantsExplorer() {
   const to = Math.min(currentPage * PAGE_SIZE, filteredTotal);
   const hasFilters = search.trim().length > 0 || status !== "all";
 
+  function selectStatus(next: "all" | TenantStatus) {
+    setStatus(next);
+    setPage(1);
+  }
+
   const actionCopy = statusAction
     ? {
         active: {
@@ -222,6 +246,8 @@ export function TenantsExplorer() {
           value={list.isLoading ? "…" : rows.length}
           hint={`Showing ${from}–${to} of ${filteredTotal}`}
           delay={0}
+          onClick={() => selectStatus("all")}
+          active={status === "all"}
         />
         <Stat
           icon={CheckCircle2}
@@ -229,6 +255,8 @@ export function TenantsExplorer() {
           value={stats.isLoading ? "…" : stats.data?.active_tenants ?? "—"}
           hint="Operational societies"
           delay={75}
+          onClick={() => selectStatus(status === "active" ? "all" : "active")}
+          active={status === "active"}
         />
         <Stat
           icon={PauseCircle}
@@ -236,6 +264,8 @@ export function TenantsExplorer() {
           value={stats.isLoading ? "…" : stats.data?.suspended_tenants ?? "—"}
           hint="Access temporarily blocked"
           delay={150}
+          onClick={() => selectStatus(status === "suspended" ? "all" : "suspended")}
+          active={status === "suspended"}
         />
         <Stat
           icon={PowerOff}
@@ -252,12 +282,23 @@ export function TenantsExplorer() {
           }
           hint="Offboarded societies"
           delay={225}
+          onClick={() => selectStatus(status === "deactivated" ? "all" : "deactivated")}
+          active={status === "deactivated"}
         />
       </div>
 
       {/* Table */}
       <div className="platform-panel overflow-hidden">
         <div className="platform-filter-bar">
+          <div className="platform-table-heading">
+            <div>
+              <h2>All societies</h2>
+              <p>Search, review status, or open a society workspace.</p>
+            </div>
+            <span className="platform-result-count">
+              {filteredTotal} {filteredTotal === 1 ? "society" : "societies"}
+            </span>
+          </div>
           <div className="platform-filter-controls">
             <NmInput
               icon={Search}
@@ -273,8 +314,7 @@ export function TenantsExplorer() {
             <NmSelect
               value={status}
               onChange={(e) => {
-                setStatus(e.target.value as "all" | TenantStatus);
-                setPage(1);
+                selectStatus(e.target.value as "all" | TenantStatus);
               }}
               className="py-2.5"
             >

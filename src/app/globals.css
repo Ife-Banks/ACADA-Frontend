@@ -954,6 +954,13 @@ body {
 .platform-mobile-header { display: none; }
 .platform-main { min-width: 0; flex: 1; }
 .platform-content { width: min(100%, 1500px); margin: 0 auto; padding: clamp(1.25rem, 2.5vw, 2.75rem); }
+.platform-workspace-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid rgba(207,218,207,.75); margin-bottom: 1.8rem; padding: 0 0 1rem; }
+.platform-workspace-context { display: flex; min-width: 0; align-items: center; gap: .7rem; }
+.platform-workspace-mark { display: grid; width: 2.1rem; height: 2.1rem; flex: 0 0 auto; place-items: center; border: 1px solid #dfe8db; border-radius: .7rem; background: #edf3e9; color: var(--platform-green); font-size: .8rem; font-weight: 800; }
+.platform-workspace-context p { color: var(--platform-ink); font-size: .7rem; font-weight: 700; }
+.platform-workspace-context p span { margin-inline: .25rem; color: #a6b0a7; }
+.platform-workspace-context small { display: block; margin-top: .1rem; color: var(--platform-muted); font-size: .62rem; }
+.platform-scope-badge { flex: 0 0 auto; border: 1px solid var(--platform-line); border-radius: 999px; background: rgba(255,254,250,.8); padding: .4rem .7rem; color: var(--platform-muted); font-size: .62rem; font-weight: 650; }
 .platform-page { display: flex; flex-direction: column; gap: 1.55rem; }
 .platform-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .platform-eyebrow { margin-bottom: .45rem; color: #8b6b2d; font-size: .64rem; font-weight: 750; letter-spacing: .15em; }
@@ -965,6 +972,10 @@ body {
 .platform-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .85rem; }
 .platform-tenant-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; }
 .platform-stat-card { display: flex; min-width: 0; flex-direction: column; gap: 1rem; border: 1px solid var(--platform-line); border-radius: 1.1rem; background: var(--platform-surface); padding: 1.15rem; box-shadow: 0 5px 18px rgba(24,61,51,.035); animation: platform-rise 420ms ease both; }
+.platform-stat-filter { width: 100%; color: inherit; text-align: left; cursor: pointer; transition: transform 160ms ease,border-color 160ms ease,box-shadow 160ms ease,background 160ms ease; }
+.platform-stat-filter:hover { transform: translateY(-2px); border-color: #c6d6c8; box-shadow: 0 10px 24px rgba(24,61,51,.07); }
+.platform-stat-filter.is-active { border-color: #9ab8a0; background: #f8fbf5; box-shadow: inset 0 0 0 1px rgba(35,104,79,.08),0 5px 18px rgba(24,61,51,.035); }
+.platform-stat-filter:focus-visible { outline: 3px solid rgba(224,170,67,.65); outline-offset: 2px; }
 .platform-stat-icon { display: grid; width: 2.45rem; height: 2.45rem; place-items: center; border: 1px solid #e4ecdf; border-radius: .8rem; background: #eff4eb; color: var(--platform-green); }
 .platform-stat-card .text-2xl { color: var(--platform-ink); font-size: 1.65rem; letter-spacing: -.04em; }
 .platform-stat-card .text-xs.font-semibold { color: var(--platform-ink); font-size: .73rem; }
@@ -983,6 +994,10 @@ body {
 .platform-shell [data-slot="table-row"] { transition: background 140ms ease; }
 .platform-shell [data-slot="table-row"]:hover { background: #f7f8f2; }
 .platform-filter-bar { border-bottom: 1px solid var(--platform-line); padding: 1rem 1.15rem; }
+.platform-table-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+.platform-table-heading h2 { color: var(--platform-ink); font-size: .83rem; font-weight: 720; }
+.platform-table-heading p { margin-top: .15rem; color: var(--platform-muted); font-size: .67rem; }
+.platform-result-count { flex: 0 0 auto; border: 1px solid var(--platform-line); border-radius: 999px; background: #fff; padding: .35rem .6rem; color: var(--platform-muted); font-size: .62rem; font-weight: 650; }
 .platform-filter-controls { display: grid; grid-template-columns: minmax(0,1fr) 11rem; gap: .7rem; }
 .platform-filter-controls > * { min-width: 0; }
 .platform-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; padding: 3rem 1rem; text-align: center; }
@@ -1055,6 +1070,7 @@ body {
   .platform-sidebar { display: none; }
   .platform-mobile-header { display: flex; }
   .platform-content { padding: 1.1rem; }
+  .platform-workspace-bar { margin-bottom: 1.2rem; }
   .platform-page { gap: 1.1rem; }
   .platform-kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .platform-tenant-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -1073,14 +1089,25 @@ body {
 
 @media (max-width: 600px) {
   .platform-content { padding: 1rem .85rem 1.5rem; }
+  .platform-workspace-bar { margin-bottom: 1.15rem; padding-bottom: .8rem; }
+  .platform-workspace-context p { font-size: .65rem; }
+  .platform-workspace-context small { font-size: .57rem; }
+  .platform-scope-badge { padding: .35rem .5rem; font-size: .56rem; }
   .platform-page-heading { align-items: stretch; flex-direction: column; }
   .platform-primary-button { width: 100%; }
-  .platform-kpi-grid,.platform-tenant-kpis { grid-template-columns: 1fr; }
+  .platform-kpi-grid { grid-template-columns: 1fr; }
+  .platform-tenant-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
   .platform-stat-card { flex-direction: row; align-items: center; gap: .8rem; padding: .85rem; }
   .platform-stat-card > div:last-child { min-width: 0; }
   .platform-stat-card .text-2xl { font-size: 1.35rem; }
   .platform-stat-icon { width: 2.25rem; height: 2.25rem; flex: 0 0 auto; }
+  .platform-tenant-kpis .platform-stat-card { min-height: 5.1rem; align-items: flex-start; padding: .7rem; }
+  .platform-tenant-kpis .platform-stat-icon { width: 1.85rem; height: 1.85rem; border-radius: .6rem; }
+  .platform-tenant-kpis .platform-stat-icon svg { width: 1rem; height: 1rem; }
+  .platform-tenant-kpis .platform-stat-card .text-2xl { font-size: 1.15rem; }
+  .platform-tenant-kpis .platform-stat-card .text-\[10px\] { display: none; }
   .platform-filter-controls { grid-template-columns: 1fr; }
+  .platform-table-heading { align-items: flex-start; }
   .platform-table-wrap { padding-inline: .65rem; }
   .platform-panel-heading { align-items: flex-start; padding: .9rem; }
   .platform-tenant-hero { align-items: stretch; }

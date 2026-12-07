@@ -25,6 +25,33 @@ export interface PasswordChangePayload {
   new_password_confirm: string;
 }
 
+export interface InvitationCheck {
+  valid: boolean;
+  email: string | null;
+}
+
+export interface AcceptInvitationPayload {
+  uid: string;
+  token: string;
+  temporary_password: string;
+  new_password: string;
+  confirm_password: string;
+}
+
+/** Check whether an invite link (uid + token) is still usable. */
+export async function checkInvitationLink(uid: string, token: string) {
+  return api.get<InvitationCheck>("/auth/accept-invitation/", { uid, token }, {
+    skipRefresh: true,
+  });
+}
+
+/** Set the permanent password for an invited account. */
+export async function acceptInvitation(payload: AcceptInvitationPayload) {
+  return api.post<{ detail: string }>("/auth/accept-invitation/", payload, {
+    skipRefresh: true,
+  });
+}
+
 /**
  * Log in and persist tokens + role to cookies.
  * Returns the full login response so the auth context can hydrate.
