@@ -50,6 +50,12 @@ export interface TenantDetail extends TenantSummary {
   settings: TenantSettings | null;
   active_rule_set: TenantRuleSet | null;
   updated_at: string;
+  provisioning?: {
+    roles_created: string[];
+    rule_set_version: number | null;
+    admin_email: string | null;
+    admin_invited: boolean;
+  };
 }
 
 export interface CreateTenantPayload {
@@ -60,4 +66,8 @@ export interface CreateTenantPayload {
   primary_contact_phone?: string;
   institution_name?: string;
   address?: string;
+  admin_email?: string;
+  admin_first_name?: string;
+  admin_last_name?: string;
+  seed_default_rules?: boolean;
 }

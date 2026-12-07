@@ -44,6 +44,15 @@ const schema = z.object({
     .email("Enter a valid email address"),
   primary_contact_phone: z.string().trim().optional(),
   address: z.string().trim().optional(),
+  admin_email: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || z.string().email().safeParse(v).success, {
+      message: "Enter a valid admin email",
+    }),
+  admin_first_name: z.string().trim().optional(),
+  admin_last_name: z.string().trim().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -73,6 +82,9 @@ export function CreateTenantDialog({ open, onClose }: Props) {
       primary_contact_email: "",
       primary_contact_phone: "",
       address: "",
+      admin_email: "",
+      admin_first_name: "",
+      admin_last_name: "",
     },
   });
 
@@ -86,9 +98,16 @@ export function CreateTenantDialog({ open, onClose }: Props) {
         primary_contact_phone: values.primary_contact_phone || undefined,
         institution_name: values.institution_name || undefined,
         address: values.address || undefined,
+        admin_email: values.admin_email || undefined,
+        admin_first_name: values.admin_first_name || undefined,
+        admin_last_name: values.admin_last_name || undefined,
       }),
     onSuccess: (tenant) => {
-      toast.success(`${tenant.name} created.`);
+      const invited =
+        tenant.provisioning?.admin_invited && tenant.provisioning?.admin_email
+          ? ` Invitation sent to ${tenant.provisioning.admin_email}.`
+          : "";
+      toast.success(`${tenant.name} created.${invited}`);
       queryClient.invalidateQueries({ queryKey: qk.tenants.root });
       queryClient.invalidateQueries({ queryKey: qk.reports.platformStats });
       reset();
@@ -119,7 +138,7 @@ export function CreateTenantDialog({ open, onClose }: Props) {
       open={open}
       onClose={handleClose}
       title="Onboard a society"
-      description="Creates the tenant with default branding and settings."
+      description="Creates the society with roles, default rules, branding and an optional admin invite."
       confirmLabel={isPending ? "Creating…" : "Create society"}
       onConfirm={handleSubmit((values) => mutate(values))}
       loading={isPending}
@@ -207,11 +226,49 @@ export function CreateTenantDialog({ open, onClose }: Props) {
           />
         </NmField>
 
+        <div className="border-t border-border/60 pt-4 flex flex-col gap-3">
+          <p className="text-sm font-medium text-foreground">
+            First society admin{" "}
+            <span className="text-muted-foreground font-normal">
+              (optional)
+            </span>
+          </p>
+          <NmField
+            label="Admin email"
+            error={errors.admin_email?.message}
+            hint="They'll get an email with a temporary password and a link to set their own."
+          >
+            <NmInput
+              icon={Mail}
+              type="email"
+              placeholder="president@society.org"
+              error={!!errors.admin_email}
+              {...register("admin_email")}
+            />
+          </NmField>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <NmField label="First name" error={errors.admin_first_name?.message}>
+              <NmInput
+                placeholder="e.g. Bolanle"
+                error={!!errors.admin_first_name}
+                {...register("admin_first_name")}
+              />
+            </NmField>
+            <NmField label="Last name" error={errors.admin_last_name?.message}>
+              <NmInput
+                placeholder="e.g. Ajayi"
+                error={!!errors.admin_last_name}
+                {...register("admin_last_name")}
+              />
+            </NmField>
+          </div>
+        </div>
+
         <div className="nm-inset rounded-xl px-4 py-3 flex items-start gap-2.5">
           <MapPin className="w-4 h-4 text-brand-primary mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground leading-relaxed">
-            After creation, configure branding, currency, rules, and a default
-            contribution plan before inviting members.
+            The society is created with its roles, a default rule set and
+            branding — ready for the admin to import members and tune rules.
           </p>
         </div>
 
