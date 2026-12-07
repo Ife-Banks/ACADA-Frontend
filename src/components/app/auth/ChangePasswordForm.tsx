@@ -125,7 +125,7 @@ export function ChangePasswordForm() {
 
   return (
     <AuthCard eyebrow="Security" title="Change password" delay={100}>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+      <form onSubmit={handleSubmit(onSubmit)} method="post" noValidate className="flex flex-col gap-5">
         {serverError && <ErrorBanner message={serverError} />}
 
         {/* Current password */}

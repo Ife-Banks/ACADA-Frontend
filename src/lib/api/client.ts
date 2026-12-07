@@ -126,6 +126,9 @@ export async function silentRefresh(): Promise<string> {
 
     if (!res.ok) {
       clearTokens();
+      // clearTokens leaves session_snapshot behind; without this the app
+      // rehydrates a dead session on the next page load.
+      Cookies.remove("session_snapshot");
       throw new ApiError(401, { detail: "Session expired. Please log in again." });
     }
 

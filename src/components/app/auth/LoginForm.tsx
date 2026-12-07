@@ -82,7 +82,9 @@ export function LoginForm() {
 
   return (
     <AuthCard eyebrow="Member access" title="Welcome back" subtitle="Sign in to your cooperative account." delay={100}>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+      {/* method="post" is only a no-JS fallback: without it the browser
+          would GET the form and leak credentials into the URL. */}
+      <form onSubmit={handleSubmit(onSubmit)} method="post" noValidate className="flex flex-col gap-4">
         {serverError && <ErrorBanner message={serverError} />}
 
         {/* Email */}

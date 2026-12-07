@@ -304,7 +304,11 @@ export async function getExitRequests(params?: PaginationParams) {
 }
 
 export async function getMyExitRequests() {
-  return api.get<ExitRequest[]>("/members/me/exit-requests/");
+  /* The endpoint paginates like every other list; callers want the rows. */
+  const res = await api.get<PaginatedResponse<ExitRequest>>(
+    "/members/me/exit-requests/"
+  );
+  return res.results;
 }
 
 export async function createExitRequest(payload: {
