@@ -35,6 +35,8 @@ interface NmDialogProps {
   onConfirm?: () => void;
   /** Show spinner on the confirm button */
   loading?: boolean;
+  /** Disable the confirm button (e.g. required input missing) */
+  confirmDisabled?: boolean;
   /** "primary" (blue) | "danger" (red) */
   variant?: "primary" | "danger";
   /** Hide the default footer (when the form provides its own submit) */
@@ -51,6 +53,7 @@ export function NmDialog({
   confirmLabel = "Confirm",
   onConfirm,
   loading = false,
+  confirmDisabled = false,
   variant = "primary",
   hideFooter = false,
   className,
@@ -101,7 +104,7 @@ export function NmDialog({
             <button
               type="button"
               onClick={onConfirm}
-              disabled={loading}
+              disabled={loading || confirmDisabled}
               className={cn(
                 "nm-btn-primary rounded-xl px-5 py-2.5 text-sm font-semibold text-white flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none transition-colors duration-200",
                 confirmBg

@@ -9,6 +9,7 @@ import type {
   TenantBranding,
   TenantSettings,
   TenantRuleSet,
+  TenantOnboarding,
   CreateTenantPayload,
   PaginatedResponse,
   PaginationParams,
@@ -64,6 +65,15 @@ export async function getTenantRules(id: string) {
 
 export async function createTenantRuleSet(id: string, payload: Partial<TenantRuleSet>) {
   return api.post<TenantRuleSet>(`/platform/tenants/${id}/rules/`, payload);
+}
+
+/** Edit the active rule set in place (small corrections; POST for new versions). */
+export async function updateActiveTenantRules(id: string, payload: Partial<TenantRuleSet>) {
+  return api.patch<TenantRuleSet>(`/platform/tenants/${id}/rules/`, payload);
+}
+
+export async function getTenantOnboarding(id: string) {
+  return api.get<TenantOnboarding>(`/platform/tenants/${id}/onboarding/`);
 }
 
 export async function activateTenant(id: string) {

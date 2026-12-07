@@ -15,6 +15,7 @@ import {
   getTenant,
   getTenantSettings,
   getTenantRules,
+  getTenantOnboarding,
 } from "@/lib/api/tenants";
 import { qk } from "@/lib/query-keys";
 
@@ -64,5 +65,14 @@ export function useTenantRules(id: string) {
     queryFn: () => getTenantRules(id),
     enabled: !!id,
     staleTime: SIXTY_SEC,
+  });
+}
+
+export function useTenantOnboarding(id: string) {
+  return useQuery({
+    queryKey: [...qk.tenants.detail(id), "onboarding"],
+    queryFn: () => getTenantOnboarding(id),
+    enabled: !!id,
+    staleTime: 30_000,
   });
 }

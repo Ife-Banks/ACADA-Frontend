@@ -2,7 +2,7 @@
  * Members API — list, create, detail, profile, role, status.
  */
 
-import { api } from "./client";
+import { api, fetchWithAuth, ApiError } from "./client";
 import type {
   Member,
   CreateMemberPayload,
@@ -61,6 +61,35 @@ export async function getMember(id: string) {
 
 export async function createMember(payload: CreateMemberPayload) {
   return api.post<Member>("/members/", payload);
+}
+
+export interface MemberImportResult {
+  id: string;
+  status: string;
+  total_rows: number;
+  successful_rows: number;
+  failed_rows: number;
+  errors: Array<{ row: number; email: string; error: string }>;
+}
+
+/**
+ * Bulk-invite members from a CSV (POST /members/import/, multipart).
+ * `fetchWithAuth` is used because the body is FormData, not JSON.
+ */
+export async function importMembersCsv(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+
+  const res = await fetchWithAuth("/members/import/", {
+    method: "POST",
+    body: form,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError(res.status, data);
+  }
+  return data as MemberImportResult;
 }
 
 export async function getPendingMembers() {

@@ -19,6 +19,7 @@ import {
   ChevronRight,
   FileJson,
   History,
+  Pencil,
   Plus,
   Inbox,
 } from "lucide-react";
@@ -32,7 +33,10 @@ import {
   NmErrorBanner,
 } from "@/components/app/shared/NmField";
 import { useTenantRules } from "@/hooks/useTenants";
-import { createTenantRuleSet } from "@/lib/api/tenants";
+import {
+  createTenantRuleSet,
+  updateActiveTenantRules,
+} from "@/lib/api/tenants";
 import { qk } from "@/lib/query-keys";
 import { ApiError } from "@/lib/api/client";
 import type { TenantRuleSet } from "@/lib/types";
@@ -148,6 +152,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
   const queryClient = useQueryClient();
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [editMode, setEditMode] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [activeFrom, setActiveFrom] = useState(localTodayIso());
   const [notes, setNotes] = useState("");
@@ -167,12 +172,27 @@ export function TenantRulesPanel({ tenantId }: Props) {
 
   const { mutate, isPending } = useMutation({
     mutationFn: (payload: {
-      active_from: string;
+      mode: "create" | "edit";
+      active_from?: string;
       notes: string;
       rules: Record<string, unknown>;
-    }) => createTenantRuleSet(tenantId, payload),
-    onSuccess: (created) => {
-      toast.success(`Rule version ${created.version} published.`);
+    }) =>
+      payload.mode === "edit"
+        ? updateActiveTenantRules(tenantId, {
+            notes: payload.notes,
+            rules: payload.rules,
+          })
+        : createTenantRuleSet(tenantId, {
+            active_from: payload.active_from as string,
+            notes: payload.notes,
+            rules: payload.rules,
+          }),
+    onSuccess: (saved) => {
+      toast.success(
+        editMode
+          ? `Rule version ${saved.version} updated.`
+          : `Rule version ${saved.version} published.`
+      );
       queryClient.invalidateQueries({ queryKey: qk.tenants.rules(tenantId) });
       queryClient.invalidateQueries({ queryKey: qk.tenants.detail(tenantId) });
       closeEditor();
@@ -186,9 +206,10 @@ export function TenantRulesPanel({ tenantId }: Props) {
     },
   });
 
-  function openEditor() {
+  function openEditor(mode: "create" | "edit" = "create") {
+    setEditMode(mode === "edit");
     setActiveFrom(localTodayIso());
-    setNotes("");
+    setNotes(mode === "edit" ? (activeRule?.notes ?? "") : "");
     setRulesText(prettyRules(activeRule?.rules ?? {}));
     setDateError(null);
     setRulesError(null);
@@ -198,6 +219,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
 
   function closeEditor() {
     setCreateOpen(false);
+    setEditMode(false);
     setDateError(null);
     setRulesError(null);
     setServerError(null);
@@ -209,22 +231,24 @@ export function TenantRulesPanel({ tenantId }: Props) {
     setRulesError(null);
     setServerError(null);
 
-    if (!activeFrom) {
-      setDateError("Choose the date this version takes effect.");
-      return;
-    }
+    if (!editMode) {
+      if (!activeFrom) {
+        setDateError("Choose the date this version takes effect.");
+        return;
+      }
 
-    /*
-     * The backend archives the current version as soon as a new version is
-     * posted, even if the new one starts later. A future date would therefore
-     * leave the society with no active rules until that date, so only allow
-     * versions that take effect today or earlier.
-     */
-    if (activeFrom > localTodayIso()) {
-      setDateError(
-        "Choose today or an earlier date. Future-dated versions would archive the current rules immediately."
-      );
-      return;
+      /*
+       * The backend archives the current version as soon as a new version is
+       * posted, even if the new one starts later. A future date would therefore
+       * leave the society with no active rules until that date, so only allow
+       * versions that take effect today or earlier.
+       */
+      if (activeFrom > localTodayIso()) {
+        setDateError(
+          "Choose today or an earlier date. Future-dated versions would archive the current rules immediately."
+        );
+        return;
+      }
     }
 
     let parsed: unknown;
@@ -241,6 +265,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
     }
 
     mutate({
+      mode: editMode ? "edit" : "create",
       active_from: activeFrom,
       notes: notes.trim(),
       rules: parsed as Record<string, unknown>,
@@ -263,14 +288,26 @@ export function TenantRulesPanel({ tenantId }: Props) {
             </p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={openEditor}
-          className="nm-btn-primary inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover transition-colors duration-200"
-        >
-          <Plus className="w-4 h-4" />
-          New version
-        </button>
+        <div className="flex items-center gap-2">
+          {activeRule && (
+            <button
+              type="button"
+              onClick={() => openEditor("edit")}
+              className="nm-btn-ghost inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted/50 transition-colors duration-200"
+            >
+              <Pencil className="w-4 h-4" />
+              Edit active
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => openEditor("create")}
+            className="nm-btn-primary inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover transition-colors duration-200"
+          >
+            <Plus className="w-4 h-4" />
+            New version
+          </button>
+        </div>
       </div>
 
       {rules.isError && (
@@ -297,7 +334,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
           </div>
           <button
             type="button"
-            onClick={openEditor}
+            onClick={() => openEditor("create")}
             className="nm-chip rounded-xl px-3 py-2 text-xs font-semibold text-brand-primary"
           >
             Create version 1
@@ -322,8 +359,12 @@ export function TenantRulesPanel({ tenantId }: Props) {
         className="platform-dialog platform-sheet"
         open={createOpen}
         onClose={closeEditor}
-        title="Publish rule version"
-        description="Rules are evaluated against the version that was active at the time of a decision."
+        title={editMode ? "Edit active rule version" : "Publish rule version"}
+        description={
+          editMode
+            ? "Small corrections to the live rules. For a tracked change, publish a new version instead."
+            : "Rules are evaluated against the version that was active at the time of a decision."
+        }
         width="sm:max-w-2xl"
         footer={
           <div className="flex gap-3">
@@ -342,7 +383,13 @@ export function TenantRulesPanel({ tenantId }: Props) {
               className="nm-btn-primary flex-1 flex items-center justify-center gap-2 rounded-xl bg-brand-primary py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
             >
               <FileJson className="w-4 h-4" />
-              {isPending ? "Publishing…" : "Publish version"}
+              {isPending
+                ? editMode
+                  ? "Saving…"
+                  : "Publishing…"
+                : editMode
+                  ? "Save changes"
+                  : "Publish version"}
             </button>
           </div>
         }
@@ -353,19 +400,21 @@ export function TenantRulesPanel({ tenantId }: Props) {
           className="flex flex-col gap-4"
           noValidate
         >
-          <NmField
-            label="Effective from"
-            error={dateError ?? undefined}
-            required
-          >
-            <NmInput
-              icon={CalendarDays}
-              type="date"
-              max={localTodayIso()}
-              value={activeFrom}
-              onChange={(e) => setActiveFrom(e.target.value)}
-            />
-          </NmField>
+          {!editMode && (
+            <NmField
+              label="Effective from"
+              error={dateError ?? undefined}
+              required
+            >
+              <NmInput
+                icon={CalendarDays}
+                type="date"
+                max={localTodayIso()}
+                value={activeFrom}
+                onChange={(e) => setActiveFrom(e.target.value)}
+              />
+            </NmField>
+          )}
 
           <NmField
             label="Rules (JSON object)"

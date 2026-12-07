@@ -58,6 +58,21 @@ export interface TenantDetail extends TenantSummary {
   };
 }
 
+export interface TenantOnboardingStep {
+  key: string;
+  label: string;
+  done: boolean;
+}
+
+export interface TenantOnboarding {
+  tenant: string;
+  onboarding_state: string;
+  steps: TenantOnboardingStep[];
+  completed: number;
+  total: number;
+  complete: boolean;
+}
+
 export interface CreateTenantPayload {
   code: string;
   name: string;

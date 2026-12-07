@@ -31,6 +31,7 @@ import {
   CheckCircle2,
   Inbox,
   Loader2,
+  FileUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -61,6 +62,7 @@ import {
 import { NmInput, NmSelect, NmErrorBanner } from "@/components/app/shared/NmField";
 import { StatusBadge, RoleBadge } from "./MemberBadges";
 import { AddMemberSheet } from "./AddMemberSheet";
+import { ImportMembersDialog } from "./ImportMembersDialog";
 import { ChangeMemberRoleDialog } from "./ChangeMemberRoleDialog";
 import { ChangeMemberStatusDialog } from "./ChangeMemberStatusDialog";
 
@@ -133,6 +135,7 @@ export function MembersExplorer() {
   const [page, setPage] = useState(1);
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [roleMember, setRoleMember] = useState<Member | null>(null);
   const [statusMember, setStatusMember] = useState<Member | null>(null);
 
@@ -200,14 +203,25 @@ export function MembersExplorer() {
           <p>Review membership, manage access, and keep your cooperative roster up to date.</p>
         </div>
         {canManage && (
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            className="members-add-button"
-          >
-            <UserPlus className="w-4 h-4" />
-            Add member
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="members-add-button"
+              style={{ opacity: 0.85 }}
+            >
+              <FileUp className="w-4 h-4" />
+              Import CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="members-add-button"
+            >
+              <UserPlus className="w-4 h-4" />
+              Add member
+            </button>
+          </div>
         )}
       </header>
 
@@ -515,6 +529,7 @@ export function MembersExplorer() {
       {canManage && (
         <>
           <AddMemberSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
+          <ImportMembersDialog open={importOpen} onClose={() => setImportOpen(false)} />
           <ChangeMemberRoleDialog
             open={!!roleMember}
             onClose={() => setRoleMember(null)}
