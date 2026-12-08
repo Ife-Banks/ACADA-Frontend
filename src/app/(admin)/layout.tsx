@@ -5,6 +5,7 @@
  * Also has access to everything in the executive group.
  */
 import { AdminSidebar } from "@/components/layouts/AdminSidebar";
+import { OnboardingGate } from "@/components/app/onboarding/OnboardingGate";
 
 export default function AdminLayout({
   children,
@@ -14,7 +15,10 @@ export default function AdminLayout({
   return (
     <div className="portal-shell flex min-h-screen bg-muted">
       <AdminSidebar />
-      <main className="portal-main flex-1 overflow-y-auto p-6 lg:p-8">{children}</main>
+      <main className="portal-main flex-1 overflow-y-auto p-6 lg:p-8">
+        <OnboardingGate />
+        {children}
+      </main>
     </div>
   );
 }

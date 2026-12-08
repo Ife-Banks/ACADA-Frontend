@@ -76,6 +76,13 @@ export async function getTenantOnboarding(id: string) {
   return api.get<TenantOnboarding>(`/platform/tenants/${id}/onboarding/`);
 }
 
+/** Snooze the onboarding wizard for this admin for 3 days. */
+export async function snoozeTenantOnboarding(id: string) {
+  return api.post<{ snoozed_until: string }>(
+    `/platform/tenants/${id}/onboarding/snooze/`
+  );
+}
+
 export async function activateTenant(id: string) {
   return api.post<{ detail: string }>(`/platform/tenants/${id}/activate/`);
 }

@@ -8,7 +8,7 @@
  * settings/activate/suspend) invalidate the tenants domain root.
  */
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getAllTenants,
   getTenants,
@@ -16,6 +16,7 @@ import {
   getTenantSettings,
   getTenantRules,
   getTenantOnboarding,
+  snoozeTenantOnboarding,
 } from "@/lib/api/tenants";
 import { qk } from "@/lib/query-keys";
 
@@ -74,5 +75,18 @@ export function useTenantOnboarding(id: string) {
     queryFn: () => getTenantOnboarding(id),
     enabled: !!id,
     staleTime: 30_000,
+  });
+}
+
+/** Snooze the onboarding wizard for 3 days (per-admin, per society). */
+export function useSnoozeTenantOnboarding(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => snoozeTenantOnboarding(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [...qk.tenants.detail(id), "onboarding"],
+      });
+    },
   });
 }

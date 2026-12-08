@@ -65,10 +65,10 @@ export function OnboardingChecklist() {
       )}
 
       <Link
-        href="/admin/settings"
+        href="/admin/onboarding"
         className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
       >
-        Open society settings
+        Continue setup
         <ArrowRight className="w-3 h-3" />
       </Link>
     </div>

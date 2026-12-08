@@ -62,6 +62,10 @@ export interface TenantOnboardingStep {
   key: string;
   label: string;
   done: boolean;
+  /** Optional steps never block `complete`. */
+  optional?: boolean;
+  /** Extra context, e.g. "12/40 members have payroll numbers". */
+  detail?: string;
 }
 
 export interface TenantOnboarding {
@@ -71,6 +75,8 @@ export interface TenantOnboarding {
   completed: number;
   total: number;
   complete: boolean;
+  /** ISO timestamp the admin snoozed the wizard until, or null. */
+  snoozed_until: string | null;
 }
 
 export interface CreateTenantPayload {

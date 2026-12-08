@@ -10,6 +10,7 @@
  */
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Building2, FileJson, Palette, SlidersHorizontal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -21,9 +22,18 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTenant } from "@/hooks/useTenants";
 import { ApiError } from "@/lib/api/client";
 
+const VALID_TABS = ["branding", "settings", "rules"] as const;
+type SettingsTab = (typeof VALID_TABS)[number];
+
 export function SocietySettingsView() {
   const { tenant } = useAuth();
-  const [tab, setTab] = useState("branding");
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const [tab, setTab] = useState<SettingsTab>(
+    VALID_TABS.includes(tabParam as SettingsTab)
+      ? (tabParam as SettingsTab)
+      : "branding"
+  );
 
   const tenantId = tenant?.id ?? "";
   const detail = useTenant(tenantId);
@@ -99,7 +109,7 @@ export function SocietySettingsView() {
       )}
 
       {/* Tabs */}
-      <Tabs value={tab} onValueChange={setTab} className="society-settings-tabs">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as SettingsTab)} className="society-settings-tabs">
         <TabsList variant="line" className="society-settings-tab-list">
           <TabsTrigger value="branding" className="society-settings-tab">
             <Palette className="w-4 h-4" />

@@ -4,6 +4,7 @@
  * Shows: dashboard KPIs, contribution cycles, schedules, loan approvals, ledger.
  */
 import { SocietyPortalSidebar } from "@/components/layouts/SocietyPortalSidebar";
+import { OnboardingGate } from "@/components/app/onboarding/OnboardingGate";
 
 export default function ExecutiveLayout({
   children,
@@ -13,7 +14,10 @@ export default function ExecutiveLayout({
   return (
     <div className="portal-shell flex min-h-screen bg-muted">
       <SocietyPortalSidebar />
-      <main className="portal-main flex-1 overflow-y-auto p-6 lg:p-8">{children}</main>
+      <main className="portal-main flex-1 overflow-y-auto p-6 lg:p-8">
+        <OnboardingGate />
+        {children}
+      </main>
     </div>
   );
 }
