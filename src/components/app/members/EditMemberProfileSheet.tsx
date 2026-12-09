@@ -48,7 +48,7 @@ const schema = z.object({
   employment_status: z.enum(["active", "on_leave", "retired", "terminated"]),
   date_of_birth: z.string().optional(),
   next_of_kin_name: z.string().optional(),
-  next_of_kin_phone: z.string().optional(),
+  next_of_kin_phone: z.string().max(32, "Phone number is too long — use international format like +234 801 234 5678.").optional(),
   bank_name: z.string().optional(),
   bank_account_no: z.string().optional(),
   joined_at: z.string().optional(),
@@ -266,6 +266,7 @@ export function EditMemberProfileSheet({
                 <NmInput
                   icon={Phone}
                   type="tel"
+                  maxLength={32}
                   placeholder="+234 801 234 5678"
                   {...register("next_of_kin_phone")}
                 />

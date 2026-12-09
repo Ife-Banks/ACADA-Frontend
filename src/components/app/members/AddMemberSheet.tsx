@@ -37,7 +37,7 @@ const schema = z.object({
   first_name:   z.string().min(1, "First name is required"),
   last_name:    z.string().min(1, "Last name is required"),
   email:        z.string().min(1, "Email is required").email("Enter a valid email"),
-  phone:        z.string().optional(),
+  phone:        z.string().max(32, "Phone number is too long — use international format like +234 801 234 5678.").optional(),
   employee_no:  z.string().optional(),
   department:   z.string().optional(),
 });
@@ -165,6 +165,7 @@ export function AddMemberSheet({ open, onClose }: Props) {
               <NmInput
                 icon={Phone}
                 type="tel"
+                maxLength={32}
                 placeholder="+234 801 234 5678"
                 autoComplete="tel"
                 {...register("phone")}
@@ -213,7 +214,7 @@ export function AddMemberSheet({ open, onClose }: Props) {
             An invitation email will be sent with a temporary password and a
             one-time link to set a permanent password. The membership is
             created <span className="font-semibold text-foreground">active</span> —
-            they can sign in once they've set their permanent password.
+            they can sign in once they&apos;ve set their permanent password.
           </p>
         </div>
       </form>

@@ -42,7 +42,11 @@ const schema = z.object({
     .trim()
     .min(1, "Enter a contact email")
     .email("Enter a valid email address"),
-  primary_contact_phone: z.string().trim().optional(),
+  primary_contact_phone: z
+    .string()
+    .trim()
+    .max(32, "Phone number is too long — use international format like +234 801 234 5678.")
+    .optional(),
   address: z.string().trim().optional(),
   admin_email: z
     .string()
@@ -206,10 +210,12 @@ export function CreateTenantDialog({ open, onClose }: Props) {
           <NmField
             label="Contact phone"
             error={errors.primary_contact_phone?.message}
+            hint="International format, e.g. +234 801 234 5678"
           >
             <NmInput
               icon={Phone}
               type="tel"
+              maxLength={32}
               placeholder="+234 800 000 0000"
               error={!!errors.primary_contact_phone}
               {...register("primary_contact_phone")}
