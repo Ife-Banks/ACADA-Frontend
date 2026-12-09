@@ -178,59 +178,66 @@ export function OnboardingWizard() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-3xl">
+    <div className="onboarding-wizard flex flex-col gap-6 max-w-3xl">
       {/* Header */}
-      <header className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">
-              Society setup
-            </p>
-            <h1 className="text-2xl font-bold text-foreground mt-1">
-              Welcome, {tenant?.name}
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {data.completed}/{data.total} steps complete
-              {data.onboarding_state !== "active" && (
-                <span className="ml-2 text-xs">
-                  · status: {data.onboarding_state}
-                </span>
-              )}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleSnooze}
-              disabled={snooze.isPending}
-              className="nm-btn-ghost rounded-xl px-4 py-2 text-sm font-semibold flex items-center gap-1.5 border disabled:opacity-50"
-            >
-              {snooze.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <BellOff className="w-4 h-4" />
-              )}
-              Remind me later
-            </button>
-            <Link
-              href="/admin/members"
-              className="nm-btn-ghost rounded-xl px-4 py-2 text-sm font-semibold flex items-center gap-1.5 border"
-            >
-              Exit setup
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+      <header className="onboarding-header">
+        <div className="onboarding-heading-copy">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">
+            Society setup
+          </p>
+          <h1 className="text-2xl font-bold text-foreground mt-1">
+            Welcome, {tenant?.name}
+          </h1>
         </div>
-        {/* Progress bar */}
-        <div className="h-2 rounded-full bg-muted overflow-hidden">
+        <div className="onboarding-header-actions">
+          <button
+            type="button"
+            onClick={handleSnooze}
+            disabled={snooze.isPending}
+            className="onboarding-action-button nm-btn-ghost rounded-xl px-4 py-2 text-sm font-semibold flex items-center gap-1.5 border disabled:opacity-50"
+          >
+            {snooze.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <BellOff className="w-4 h-4" />
+            )}
+            Remind me later
+          </button>
+          <Link
+            href="/admin/members"
+            className="onboarding-action-button nm-btn-ghost rounded-xl px-4 py-2 text-sm font-semibold flex items-center gap-1.5 border"
+          >
+            Exit setup
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </header>
+
+      {/* Progress remains visible as the long checklist scrolls. */}
+      <div className="onboarding-progress">
+        <div className="onboarding-progress-copy">
+          <p>{data.completed}/{data.total} steps complete</p>
+          {data.onboarding_state !== "active" && (
+            <span>Status: {data.onboarding_state}</span>
+          )}
+        </div>
+        <div
+          className="onboarding-progress-track"
+          role="progressbar"
+          aria-label="Society setup progress"
+          aria-valuemin={0}
+          aria-valuemax={Math.max(data.total, 1)}
+          aria-valuenow={data.completed}
+          aria-valuetext={`${data.completed} of ${data.total} steps complete`}
+        >
           <div
-            className="h-full bg-brand-primary transition-all duration-500"
+            className="onboarding-progress-fill bg-brand-primary transition-all duration-500"
             style={{
               width: `${data.total ? (data.completed / data.total) * 100 : 0}%`,
             }}
           />
         </div>
-      </header>
+      </div>
 
       {/* Step list */}
       <ol className="flex flex-col gap-3">
@@ -307,27 +314,25 @@ function WizardStepCard({
     meta.action && meta.action !== "link" && (!step.done || meta.action === "import");
 
   return (
-    <div
-      className={`nm-raised rounded-2xl p-5 flex items-start gap-4 ${
-        step.done ? "opacity-80" : ""
-      }`}
-    >
+    <div className="onboarding-step-card nm-raised rounded-2xl p-5 flex items-start gap-4">
       <div className="shrink-0 mt-0.5">
         <StatusIcon step={step} />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Icon className="w-4 h-4 text-brand-primary" />
-          <h3 className="text-sm font-bold text-foreground">{meta.title}</h3>
-          {step.optional && (
-            <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600">
-              Optional
-            </span>
-          )}
-          {step.done && (
-            <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600">
-              Done
-            </span>
+        <div className="onboarding-step-heading">
+          <div className="onboarding-step-title">
+            <Icon className="w-4 h-4 text-brand-primary" />
+            <h3 className="text-sm font-bold text-foreground">{meta.title}</h3>
+          </div>
+          {(step.optional || step.done) && (
+            <div className="onboarding-step-badges">
+              {step.optional && (
+                <span className="onboarding-step-badge is-optional">Optional</span>
+              )}
+              {step.done && (
+                <span className="onboarding-step-badge is-done">Done</span>
+              )}
+            </div>
           )}
         </div>
         <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
@@ -381,12 +386,12 @@ function WizardStepCard({
 function StaticStepCard({ meta }: { meta: StepMeta }) {
   const Icon = meta.icon;
   return (
-    <div className="nm-raised rounded-2xl p-5 flex items-start gap-4">
+    <div className="onboarding-step-card nm-raised rounded-2xl p-5 flex items-start gap-4">
       <div className="shrink-0 mt-0.5">
         <Circle className="w-5 h-5 text-muted-foreground/40" />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="onboarding-step-title">
           <Icon className="w-4 h-4 text-brand-primary" />
           <h3 className="text-sm font-bold text-foreground">{meta.title}</h3>
         </div>

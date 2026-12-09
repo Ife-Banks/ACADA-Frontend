@@ -520,6 +520,44 @@ body {
   .portal-main .nm-raised-lg.rounded-3xl,.portal-main .nm-raised.rounded-3xl { border-radius: 1rem; }
 }
 
+/* Society setup wizard */
+.onboarding-wizard { width: 100%; min-width: 0; gap: 1.2rem; }
+.onboarding-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.onboarding-heading-copy { min-width: 0; flex: 1 1 auto; }
+.onboarding-heading-copy h1 { overflow-wrap: anywhere; }
+.onboarding-header-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
+.onboarding-action-button { min-height: 2.55rem; justify-content: center; white-space: nowrap; }
+.onboarding-progress { position: sticky; top: .65rem; z-index: 30; display: grid; gap: .5rem; border: 1px solid var(--portal-line); border-radius: .85rem; background: rgba(255,254,250,.96); padding: .6rem .8rem .7rem; box-shadow: 0 7px 20px rgba(24,61,51,.08); backdrop-filter: blur(12px); }
+.onboarding-progress-copy { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: .75rem; color: var(--portal-muted); font-size: .72rem; font-weight: 650; }
+.onboarding-progress-copy p { color: var(--portal-ink); }
+.onboarding-progress-copy span { overflow: hidden; font-size: .65rem; text-overflow: ellipsis; white-space: nowrap; }
+.onboarding-progress-track { height: .38rem; overflow: hidden; border-radius: 999px; background: #e8ede5; }
+.onboarding-progress-fill { height: 100%; border-radius: inherit; }
+.onboarding-step-card { min-width: 0; }
+.onboarding-step-heading { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: .65rem; }
+.onboarding-step-title { display: flex; min-width: 0; align-items: center; gap: .5rem; }
+.onboarding-step-title svg { flex: 0 0 auto; }
+.onboarding-step-title h3 { min-width: 0; overflow-wrap: anywhere; }
+.onboarding-step-badges { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .3rem; }
+.onboarding-step-badge { display: inline-flex; min-height: 1.25rem; align-items: center; border-radius: .32rem; padding: .18rem .38rem; font-size: .57rem; font-weight: 750; letter-spacing: .045em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.onboarding-step-badge.is-optional { background: rgba(245,158,11,.11); color: #98600b; }
+.onboarding-step-badge.is-done { background: rgba(16,185,129,.1); color: #14744f; }
+@media (max-width: 640px) {
+  .onboarding-wizard { gap: .95rem; }
+  .onboarding-header { flex-direction: column; gap: .9rem; }
+  .onboarding-header-actions { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); justify-content: stretch; }
+  .onboarding-header-actions > * { width: 100%; min-width: 0; padding-inline: .65rem; }
+  .onboarding-progress { top: .5rem; border-radius: .72rem; padding: .55rem .65rem .62rem; }
+  .onboarding-progress-copy { font-size: .68rem; }
+  .onboarding-step-card { gap: .7rem; padding: 1rem; }
+  .onboarding-step-heading { align-items: flex-start; flex-direction: column; gap: .35rem; }
+  .onboarding-step-badges { justify-content: flex-start; padding-left: 1.5rem; }
+}
+@media (max-width: 360px) {
+  .onboarding-header-actions { grid-template-columns: 1fr; }
+}
+.portal-main:has(.onboarding-wizard) { overflow-y: visible; }
+
 .members-workspace { color: var(--portal-ink); }
 .members-workspace .members-filter-controls [style*="inset"] { border: 1px solid #dbe4dc; background: #fff !important; box-shadow: none !important; }
 .members-workspace .members-filter-controls [style*="inset"]:focus-within { border-color: var(--portal-green); box-shadow: 0 0 0 3px rgba(23,76,59,.1) !important; }
