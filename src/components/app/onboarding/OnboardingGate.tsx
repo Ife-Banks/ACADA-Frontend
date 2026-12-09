@@ -3,17 +3,26 @@
 /**
  * OnboardingGate — auto-opens the society setup wizard.
  *
- * Mounted inside the admin/executive layouts. While the society's required
- * onboarding steps are incomplete and the admin hasn't snoozed, every
- * portal page redirects to /admin/onboarding. Renders nothing itself.
+ * Mounted inside the admin/executive layouts. While setup is incomplete and
+ * the admin hasn't snoozed, keep portal navigation inside the wizard except
+ * for the settings and member screens needed to complete setup.
  */
 
 import { useEffect } from "react";
+import Link from "next/link";
+import { ArrowRight, Rocket } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenantOnboarding } from "@/hooks/useTenants";
 
 const WIZARD_PATH = "/admin/onboarding";
+const SETUP_PATHS = ["/admin/settings", "/admin/members"];
+
+function isSetupDestination(pathname: string) {
+  return SETUP_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
+}
 
 export function OnboardingGate() {
   const { tenant, role } = useAuth();
@@ -23,6 +32,7 @@ export function OnboardingGate() {
   const onboarding = useTenantOnboarding(tenantId);
 
   const data = onboarding.data;
+  const setupDestination = isSetupDestination(pathname);
   const snoozed =
     !!data?.snoozed_until && new Date(data.snoozed_until) > new Date();
   const shouldRedirect =
@@ -30,6 +40,7 @@ export function OnboardingGate() {
     !!data &&
     !data.complete &&
     !snoozed &&
+    !setupDestination &&
     pathname !== WIZARD_PATH &&
     !pathname.startsWith(`${WIZARD_PATH}/`);
 
@@ -39,5 +50,30 @@ export function OnboardingGate() {
     }
   }, [shouldRedirect, router]);
 
-  return null;
+  if (
+    role !== "SOCIETY_ADMIN" ||
+    !data ||
+    data.complete ||
+    snoozed ||
+    !setupDestination ||
+    pathname === "/admin/members"
+  ) {
+    return null;
+  }
+
+  return (
+    <aside className="onboarding-route-notice" role="status">
+      <div className="onboarding-route-notice-copy">
+        <Rocket aria-hidden="true" />
+        <p>
+          Society setup is in progress
+          <span>{data.completed}/{data.total} steps complete</span>
+        </p>
+      </div>
+      <Link href={WIZARD_PATH}>
+        Return to setup
+        <ArrowRight aria-hidden="true" />
+      </Link>
+    </aside>
+  );
 }

@@ -542,6 +542,14 @@ body {
 .onboarding-step-badge { display: inline-flex; min-height: 1.25rem; align-items: center; border-radius: .32rem; padding: .18rem .38rem; font-size: .57rem; font-weight: 750; letter-spacing: .045em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
 .onboarding-step-badge.is-optional { background: rgba(245,158,11,.11); color: #98600b; }
 .onboarding-step-badge.is-done { background: rgba(16,185,129,.1); color: #14744f; }
+.onboarding-route-notice { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: .9rem; border: 1px solid #dce7d8; border-radius: .85rem; margin-bottom: 1.15rem; background: #f8faf5; padding: .75rem .9rem; }
+.onboarding-route-notice-copy { display: flex; min-width: 0; align-items: center; gap: .55rem; color: var(--portal-green); }
+.onboarding-route-notice-copy > svg { width: 1rem; height: 1rem; flex: 0 0 auto; }
+.onboarding-route-notice-copy p { display: flex; min-width: 0; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; color: var(--portal-ink); font-size: .72rem; font-weight: 680; }
+.onboarding-route-notice-copy span { color: var(--portal-muted); font-size: .65rem; font-weight: 500; }
+.onboarding-route-notice > a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .35rem; color: var(--portal-green); font-size: .68rem; font-weight: 700; text-decoration: none; }
+.onboarding-route-notice > a:hover { color: var(--portal-green-hover); text-decoration: underline; text-underline-offset: 3px; }
+.onboarding-route-notice > a svg { width: .9rem; height: .9rem; }
 @media (max-width: 640px) {
   .onboarding-wizard { gap: .95rem; }
   .onboarding-header { flex-direction: column; gap: .9rem; }
@@ -552,6 +560,7 @@ body {
   .onboarding-step-card { gap: .7rem; padding: 1rem; }
   .onboarding-step-heading { align-items: flex-start; flex-direction: column; gap: .35rem; }
   .onboarding-step-badges { justify-content: flex-start; padding-left: 1.5rem; }
+  .onboarding-route-notice { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 360px) {
   .onboarding-header-actions { grid-template-columns: 1fr; }
