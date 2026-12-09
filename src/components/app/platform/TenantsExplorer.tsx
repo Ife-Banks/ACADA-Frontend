@@ -23,6 +23,7 @@ import {
   PowerOff,
   Search,
   Inbox,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -44,7 +45,6 @@ import {
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import {
   NmInput,
-  NmSelect,
   NmErrorBanner,
 } from "@/components/app/shared/NmField";
 import { useAllTenants } from "@/hooks/useTenants";
@@ -90,13 +90,13 @@ function Stat({
 }) {
   const contents = (
     <>
-      <div className="platform-stat-icon">
+      <div className="tenants-stat-icon">
         <Icon className="w-5 h-5" />
       </div>
-      <div>
-        <p className="text-2xl font-bold text-foreground">{value}</p>
-        <p className="text-xs font-semibold text-muted-foreground mt-0.5">{label}</p>
-        {hint && <p className="text-[10px] text-muted-foreground/70 mt-0.5">{hint}</p>}
+      <div className="tenants-stat-copy">
+        <p className="tenants-stat-value">{value}</p>
+        <p className="tenants-stat-label">{label}</p>
+        {hint && <p className="tenants-stat-hint">{hint}</p>}
       </div>
     </>
   );
@@ -107,13 +107,13 @@ function Stat({
         type="button"
         onClick={onClick}
         aria-pressed={active}
-        className={`platform-stat-card platform-stat-filter${active ? " is-active" : ""}`}
+        className={`tenants-stat${active ? " is-active" : ""}`}
         style={{ animationDelay: `${delay}ms` }}
       >
         {contents}
       </button>
     ) : (
-      <div className="platform-stat-card" style={{ animationDelay: `${delay}ms` }}>
+      <div className="tenants-stat" style={{ animationDelay: `${delay}ms` }}>
         {contents}
       </div>
     )
@@ -186,6 +186,12 @@ export function TenantsExplorer() {
   const from = filteredTotal === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
   const to = Math.min(currentPage * PAGE_SIZE, filteredTotal);
   const hasFilters = search.trim().length > 0 || status !== "all";
+  const statusCounts: Record<"all" | TenantStatus, number> = {
+    all: rows.length,
+    active: rows.filter((tenant) => tenant.status === "active").length,
+    suspended: rows.filter((tenant) => tenant.status === "suspended").length,
+    deactivated: rows.filter((tenant) => tenant.status === "deactivated").length,
+  };
 
   function selectStatus(next: "all" | TenantStatus) {
     setStatus(next);
@@ -216,35 +222,31 @@ export function TenantsExplorer() {
     : null;
 
   return (
-    <div className="platform-page">
+    <div className="tenants-workspace">
       {/* Header */}
-      <div className="platform-page-heading">
+      <header className="tenants-heading">
         <div>
-          <p className="platform-eyebrow">TENANT MANAGEMENT</p>
-          <h1 className="platform-title">
-            Cooperative Societies
-          </h1>
-          <p className="platform-description">
-            All tenants on the platform — create, activate, suspend, or deactivate.
-          </p>
+          <p className="tenants-eyebrow">PLATFORM DIRECTORY</p>
+          <h1>Cooperative societies</h1>
+          <p>Manage every society on ACADA from one workspace.</p>
         </div>
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="platform-primary-button"
+          className="tenants-add-button"
         >
           <Plus className="w-4 h-4" />
-          New society
+          Add society
         </button>
-      </div>
+      </header>
 
       {/* Stats */}
-      <div className="platform-tenant-kpis">
+      <div className="tenants-stats">
         <Stat
           icon={Building2}
           label="Total societies"
           value={list.isLoading ? "…" : rows.length}
-          hint={`Showing ${from}–${to} of ${filteredTotal}`}
+          hint="Across all workspaces"
           delay={0}
           onClick={() => selectStatus("all")}
           active={status === "all"}
@@ -288,45 +290,61 @@ export function TenantsExplorer() {
       </div>
 
       {/* Table */}
-      <div className="platform-panel overflow-hidden">
-        <div className="platform-filter-bar">
-          <div className="platform-table-heading">
+      <section className="tenants-panel">
+        <div className="tenants-toolbar">
+          <div className="tenants-toolbar-heading">
             <div>
-              <h2>All societies</h2>
-              <p>Search, review status, or open a society workspace.</p>
+              <h2>Society directory</h2>
+              <p>Search, filter, and open a society workspace.</p>
             </div>
-            <span className="platform-result-count">
+            <span className="tenants-result-count">
               {filteredTotal} {filteredTotal === 1 ? "society" : "societies"}
             </span>
           </div>
-          <div className="platform-filter-controls">
+          <div className="tenants-search-row">
             <NmInput
               icon={Search}
               type="search"
-              placeholder="Search by name, code, or institution…"
+              placeholder="Search societies by name, code, or institution…"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="py-2.5"
+              className="tenants-search"
+              rightSlot={search ? (
+                <button
+                  type="button"
+                  className="tenants-clear-search"
+                  aria-label="Clear search"
+                  onClick={() => { setSearch(""); setPage(1); }}
+                >
+                  <X className="size-4" />
+                </button>
+              ) : undefined}
             />
-            <NmSelect
-              value={status}
-              onChange={(e) => {
-                selectStatus(e.target.value as "all" | TenantStatus);
-              }}
-              className="py-2.5"
-            >
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="suspended">Suspended</option>
-              <option value="deactivated">Deactivated</option>
-            </NmSelect>
+          </div>
+          <div className="tenants-status-filters" role="group" aria-label="Filter societies by status">
+            {([
+              ["all", "All societies"],
+              ["active", "Active"],
+              ["suspended", "Suspended"],
+              ["deactivated", "Deactivated"],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={status === value}
+                className={status === value ? "is-active" : ""}
+                onClick={() => selectStatus(value)}
+              >
+                {label}<span>{statusCounts[value]}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="platform-table-wrap">
+        <div className="tenants-table-wrap">
           {list.isError && (
             <div className="pt-4">
               <NmErrorBanner message="Could not load societies. Check your connection and try again." />
@@ -356,14 +374,14 @@ export function TenantsExplorer() {
               </div>
             </div>
           ) : (
-            <Table>
+            <Table className="tenants-table">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[34%]">Society</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Onboarding</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="w-[36%]">Society</TableHead>
+                  <TableHead>Account status</TableHead>
+                  <TableHead>Setup progress</TableHead>
+                  <TableHead>Added</TableHead>
+                  <TableHead className="text-right" aria-label="Actions" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -372,18 +390,18 @@ export function TenantsExplorer() {
                     <TableCell>
                       <Link
                         href={`/platform/tenants/${t.id}`}
-                        className="flex items-center gap-3 min-w-0"
+                        className="tenants-identity"
                       >
-                        <div className="w-9 h-9 rounded-xl bg-brand-primary/10 flex items-center justify-center shrink-0">
+                        <div className="tenants-row-mark">
                           <Building2 className="w-4 h-4 text-brand-primary" />
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-foreground truncate">
+                        <div className="tenants-row-copy">
+                          <p className="tenants-row-name">
                             {t.name}
                           </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {t.code}
-                            {t.institution_name ? ` · ${t.institution_name}` : ""}
+                          <p className="tenants-row-meta">
+                            <span>{t.code}</span>
+                            {t.institution_name && <><i>·</i>{t.institution_name}</>}
                           </p>
                         </div>
                       </Link>
@@ -394,13 +412,13 @@ export function TenantsExplorer() {
                     <TableCell>
                       <OnboardingBadge state={t.onboarding_state} />
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell className="tenants-date-cell">
                       {formatDate(t.created_at)}
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-xl nm-chip transition-colors hover:text-foreground"
+                          className="tenants-row-actions"
                           aria-label={`Actions for ${t.name}`}
                         >
                           <MoreHorizontal className="w-4 h-4" />
@@ -453,36 +471,34 @@ export function TenantsExplorer() {
         </div>
 
         {!list.isLoading && totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-border">
-            <p className="text-xs text-muted-foreground">
-              Showing <span className="font-semibold text-foreground">{from}</span>–
-              <span className="font-semibold text-foreground">{to}</span> of{" "}
-              <span className="font-semibold text-foreground">{filteredTotal}</span>
+          <div className="tenants-pagination">
+            <p>
+              Showing <strong>{from}</strong>–<strong>{to}</strong> of <strong>{filteredTotal}</strong> societies
             </p>
-            <div className="flex items-center gap-2">
+            <div className="tenants-pagination-controls">
               <button
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="nm-chip inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+                className="tenants-page-button"
               >
                 Prev
               </button>
-              <span className="text-xs text-muted-foreground">
+              <span>
                 Page {currentPage} of {totalPages}
               </span>
               <button
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="nm-chip inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+                className="tenants-page-button"
               >
                 Next
               </button>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       <CreateTenantDialog open={createOpen} onClose={() => setCreateOpen(false)} />
 
