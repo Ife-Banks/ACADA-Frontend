@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Landmark } from "lucide-react";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmField, NmInput, NmSelect, NmTextarea, NmErrorBanner } from "@/components/app/shared/NmField";
+import { SetupFormSection } from "@/components/app/shared/SetupFormSection";
 import { createLoanProduct, updateLoanProduct } from "@/lib/api/loans";
 import { qk } from "@/lib/query-keys";
 import { ApiError } from "@/lib/api/client";
@@ -64,7 +65,19 @@ const schema = z.object({
   min_membership_months: z.string().min(1),
   min_contribution_months: z.string().min(1),
   auto_approval_threshold: z.string().min(1),
-});
+})
+  .refine((values) => !values.min_amount || Number(values.min_amount) <= Number(values.max_amount), {
+    message: "Minimum amount cannot exceed the maximum",
+    path: ["min_amount"],
+  })
+  .refine((values) => Number(values.min_term_months) <= Number(values.max_term_months), {
+    message: "Minimum term cannot exceed the maximum",
+    path: ["min_term_months"],
+  })
+  .refine(
+    (values) => values.contribution_base !== "lookback" || (!!values.contribution_lookback_months && Number(values.contribution_lookback_months) > 0),
+    { message: "Enter the look-back period in months", path: ["contribution_lookback_months"] }
+  );
 
 type FormValues = z.infer<typeof schema>;
 
@@ -103,6 +116,7 @@ export function CreateLoanProductDialog({ open, onClose, product }: Props) {
    * compiler skip memoising this component, and all this needs is one field.
    */
   const interestMethod = useWatch({ control, name: "interest_method" });
+  const contributionBase = useWatch({ control, name: "contribution_base" });
 
   useEffect(() => {
     if (!open) return;
@@ -176,7 +190,10 @@ export function CreateLoanProductDialog({ open, onClose, product }: Props) {
       interest_method: values.interest_method,
       rate_period: values.rate_period,
       contribution_base: values.contribution_base,
-      contribution_lookback_months: values.contribution_lookback_months ? Number(values.contribution_lookback_months) : null,
+      contribution_lookback_months:
+        values.contribution_base === "lookback" && values.contribution_lookback_months
+          ? Number(values.contribution_lookback_months)
+          : null,
       minimum_contribution_count: values.minimum_contribution_count ? Number(values.minimum_contribution_count) : null,
       minimum_contribution_percentage: values.minimum_contribution_percentage || null,
       required_share_units: values.required_share_units ? Number(values.required_share_units) : 0,
@@ -189,14 +206,14 @@ export function CreateLoanProductDialog({ open, onClose, product }: Props) {
 
   return (
     <NmDialog
-      className="loan-products-dialog"
+      className="loan-products-dialog max-w-2xl"
       open={open}
       onClose={handleClose}
       title={product ? "Edit Loan Product" : "Create Loan Product"}
       description={
         product
           ? "Update rates, terms, guarantor requirements and approval rules."
-          : "Define a new loan product — rates, terms and approval rules."
+          : "Set the amount, interest, repayment terms and eligibility rules members must meet."
       }
       confirmLabel={
         isPending
@@ -210,244 +227,96 @@ export function CreateLoanProductDialog({ open, onClose, product }: Props) {
       onConfirm={handleSubmit(onSubmit)}
       loading={isPending}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        <NmField label="Product name" error={errors.name?.message} required>
-          <NmInput
-            icon={Landmark}
-            placeholder="e.g. Staff Salary Advance"
-            error={!!errors.name}
-            {...register("name")}
-          />
-        </NmField>
+      <form onSubmit={handleSubmit(onSubmit)} className="setup-product-form">
+        <SetupFormSection title="Product details" description="Give members a clear name for this loan option.">
+          <NmField label="Product name" error={errors.name?.message} required>
+            <NmInput icon={Landmark} placeholder="e.g. Staff Salary Advance" error={!!errors.name} {...register("name")} />
+          </NmField>
+          <NmField label="Description" error={errors.description?.message}>
+            <NmTextarea placeholder="Who is this loan for, and what can it be used for?" rows={2} error={!!errors.description} {...register("description")} />
+          </NmField>
+        </SetupFormSection>
 
-        <NmField label="Description" error={errors.description?.message}>
-          <NmTextarea
-            placeholder="What is this product for?"
-            rows={3}
-            error={!!errors.description}
-            {...register("description")}
-          />
-        </NmField>
+        <SetupFormSection title="Amount and interest" description="Set the borrowing range and how the interest rate is applied.">
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Minimum amount (₦)" error={errors.min_amount?.message}>
+              <NmInput type="number" placeholder="e.g. 50000" min={0} error={!!errors.min_amount} {...register("min_amount")} />
+            </NmField>
+            <NmField label="Maximum amount (₦)" error={errors.max_amount?.message} required>
+              <NmInput type="number" placeholder="e.g. 5000000" min={0} error={!!errors.max_amount} {...register("max_amount")} />
+            </NmField>
+          </div>
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Interest rate (%)" hint="Enter 5 for five percent." error={errors.interest_rate?.message} required>
+              <NmInput type="number" placeholder="e.g. 5" min={0} step="0.01" error={!!errors.interest_rate} {...register("interest_rate")} />
+            </NmField>
+            <NmField label="Interest basis" hint={interestMethod === "reducing" ? "Charged on the remaining balance; the interest portion falls as the member repays." : "Charged on the original amount for the full term."} error={errors.interest_method?.message} required>
+              <NmSelect error={!!errors.interest_method} {...register("interest_method")}>
+                <option value="flat">Flat (simple) interest</option>
+                <option value="reducing">Reducing balance</option>
+              </NmSelect>
+            </NmField>
+          </div>
+          <NmField label="Rate period" hint="Choose whether the rate applies per year, month or loan term." error={errors.rate_period?.message} required>
+            <NmSelect error={!!errors.rate_period} {...register("rate_period")}>
+              {RATE_PERIODS.map((period) => <option key={period.value} value={period.value}>{period.label}</option>)}
+            </NmSelect>
+          </NmField>
+        </SetupFormSection>
 
-        <div className="grid grid-cols-2 gap-3">
-          <NmField label="Max amount (₦)" error={errors.max_amount?.message} required>
-            <NmInput
-              type="number"
-              placeholder="e.g. 5000000"
-              min={0}
-              error={!!errors.max_amount}
-              {...register("max_amount")}
-            />
+        <SetupFormSection title="Member eligibility" description="Set the minimum membership and contribution history required to apply.">
+          <NmField label="Contribution history" hint="Choose which contributions count toward eligibility." error={errors.contribution_base?.message} required>
+            <NmSelect error={!!errors.contribution_base} {...register("contribution_base")}>
+              {CONTRIBUTION_BASES.map((base) => <option key={base.value} value={base.value}>{base.label}</option>)}
+            </NmSelect>
           </NmField>
-          <NmField label="Interest rate (%)" error={errors.interest_rate?.message} required>
-            <NmInput
-              type="number"
-              placeholder="e.g. 5"
-              min={0}
-              step="0.01"
-              error={!!errors.interest_rate}
-              {...register("interest_rate")}
-            />
+          {contributionBase === "lookback" && (
+            <NmField label="Look-back period (months)" hint="Only contributions from this recent period are counted." error={errors.contribution_lookback_months?.message} required>
+              <NmInput type="number" placeholder="e.g. 12" min={1} error={!!errors.contribution_lookback_months} {...register("contribution_lookback_months")} />
+            </NmField>
+          )}
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Minimum contribution count" hint="Number of confirmed contributions." error={errors.minimum_contribution_count?.message}>
+              <NmInput type="number" placeholder="e.g. 6" min={0} error={!!errors.minimum_contribution_count} {...register("minimum_contribution_count")} />
+            </NmField>
+            <NmField label="Minimum contributions paid (%)" hint="For example, 80 means at least 80% paid." error={errors.minimum_contribution_percentage?.message}>
+              <NmInput type="number" placeholder="e.g. 80" min={0} max={100} error={!!errors.minimum_contribution_percentage} {...register("minimum_contribution_percentage")} />
+            </NmField>
+          </div>
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Minimum membership (months)" hint="Enter 0 to remove this requirement." error={errors.min_membership_months?.message}>
+              <NmInput type="number" min={0} error={!!errors.min_membership_months} {...register("min_membership_months")} />
+            </NmField>
+            <NmField label="Minimum contribution history (months)" hint="Enter 0 to remove this requirement." error={errors.min_contribution_months?.message}>
+              <NmInput type="number" min={0} error={!!errors.min_contribution_months} {...register("min_contribution_months")} />
+            </NmField>
+          </div>
+          <NmField label="Required share units" hint="Leave blank or enter 0 if share ownership is not required." error={errors.required_share_units?.message}>
+            <NmInput type="number" placeholder="e.g. 10" min={0} error={!!errors.required_share_units} {...register("required_share_units")} />
           </NmField>
-        </div>
+        </SetupFormSection>
 
-        <NmField
-          label="Interest basis"
-          hint={
-            interestMethod === "reducing"
-              ? "Interest is charged on the balance still owed, so it falls as members repay. Instalments stay level."
-              : "Interest is charged on the original amount for the whole term. Every instalment is the same."
-          }
-          error={errors.interest_method?.message}
-          required
-        >
-          <NmSelect
-            error={!!errors.interest_method}
-            {...register("interest_method")}
-          >
-            <option value="flat">Flat (simple) interest</option>
-            <option value="reducing">Reducing balance (amortised)</option>
-          </NmSelect>
-        </NmField>
-
-        <NmField
-          label="Rate period"
-          hint="How often the interest rate applies"
-          error={errors.rate_period?.message}
-          required
-        >
-          <NmSelect
-            error={!!errors.rate_period}
-            {...register("rate_period")}
-          >
-            {RATE_PERIODS.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </NmSelect>
-        </NmField>
-
-        <NmField
-          label="Contribution base"
-          hint="What contribution history to use for eligibility"
-          error={errors.contribution_base?.message}
-          required
-        >
-          <NmSelect
-            error={!!errors.contribution_base}
-            {...register("contribution_base")}
-          >
-            {CONTRIBUTION_BASES.map((b) => (
-              <option key={b.value} value={b.value}>
-                {b.label}
-              </option>
-            ))}
-          </NmSelect>
-        </NmField>
-
-        <div className="grid grid-cols-2 gap-3">
-          <NmField label="Min amount (₦)" error={errors.min_amount?.message}>
-            <NmInput
-              type="number"
-              placeholder="e.g. 50000"
-              min={0}
-              error={!!errors.min_amount}
-              {...register("min_amount")}
-            />
+        <SetupFormSection title="Repayment and review" description="Define the repayment range, guarantors and automatic approval limit.">
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Minimum term (months)" error={errors.min_term_months?.message} required>
+              <NmInput type="number" placeholder="e.g. 3" min={1} error={!!errors.min_term_months} {...register("min_term_months")} />
+            </NmField>
+            <NmField label="Maximum term (months)" error={errors.max_term_months?.message} required>
+              <NmInput type="number" placeholder="e.g. 24" min={1} error={!!errors.max_term_months} {...register("max_term_months")} />
+            </NmField>
+          </div>
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Guarantors required" hint="Number of active members who must guarantee the application." error={errors.guarantor_required_count?.message} required>
+              <NmInput type="number" placeholder="e.g. 2" min={0} error={!!errors.guarantor_required_count} {...register("guarantor_required_count")} />
+            </NmField>
+            <NmField label="Maximum contribution multiplier" hint="Maximum loan as a multiple of contributions." error={errors.max_multiplier?.message}>
+              <NmInput type="number" placeholder="e.g. 3" min={0} step="0.1" error={!!errors.max_multiplier} {...register("max_multiplier")} />
+            </NmField>
+          </div>
+          <NmField label="Automatic approval limit (₦)" hint="Applications at or below this amount are approved automatically. Enter 0 to require review for every application." error={errors.auto_approval_threshold?.message}>
+            <NmInput type="number" min={0} placeholder="0" error={!!errors.auto_approval_threshold} {...register("auto_approval_threshold")} />
           </NmField>
-          <NmField label="Max amount (₦)" error={errors.max_amount?.message} required>
-            <NmInput
-              type="number"
-              placeholder="e.g. 5000000"
-              min={0}
-              error={!!errors.max_amount}
-              {...register("max_amount")}
-            />
-          </NmField>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <NmField label="Lookback months" error={errors.contribution_lookback_months?.message}>
-            <NmInput
-              type="number"
-              placeholder="e.g. 12"
-              min={0}
-              error={!!errors.contribution_lookback_months}
-              {...register("contribution_lookback_months")}
-            />
-          </NmField>
-          <NmField label="Min contribution count" error={errors.minimum_contribution_count?.message}>
-            <NmInput
-              type="number"
-              placeholder="e.g. 6"
-              min={0}
-              error={!!errors.minimum_contribution_count}
-              {...register("minimum_contribution_count")}
-            />
-          </NmField>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <NmField label="Min contribution %" error={errors.minimum_contribution_percentage?.message}>
-            <NmInput
-              type="number"
-              placeholder="e.g. 80"
-              min={0}
-              max={100}
-              error={!!errors.minimum_contribution_percentage}
-              {...register("minimum_contribution_percentage")}
-            />
-          </NmField>
-          <NmField label="Required share units" error={errors.required_share_units?.message}>
-            <NmInput
-              type="number"
-              placeholder="e.g. 10"
-              min={0}
-              error={!!errors.required_share_units}
-              {...register("required_share_units")}
-            />
-          </NmField>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <NmField label="Min term (months)" error={errors.min_term_months?.message} required>
-            <NmInput
-              type="number"
-              placeholder="e.g. 3"
-              min={1}
-              error={!!errors.min_term_months}
-              {...register("min_term_months")}
-            />
-          </NmField>
-          <NmField label="Max term (months)" error={errors.max_term_months?.message} required>
-            <NmInput
-              type="number"
-              placeholder="e.g. 24"
-              min={1}
-              error={!!errors.max_term_months}
-              {...register("max_term_months")}
-            />
-          </NmField>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <NmField label="Guarantors required" error={errors.guarantor_required_count?.message} required>
-            <NmInput
-              type="number"
-              placeholder="e.g. 2"
-              min={0}
-              error={!!errors.guarantor_required_count}
-              {...register("guarantor_required_count")}
-            />
-          </NmField>
-          <NmField
-            label="Max multiplier"
-            hint="How many × contributions a member can borrow"
-            error={errors.max_multiplier?.message}
-          >
-            <NmInput
-              type="number"
-              placeholder="e.g. 3"
-              min={0}
-              step="0.1"
-              error={!!errors.max_multiplier}
-              {...register("max_multiplier")}
-            />
-          </NmField>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <NmField label="Min membership (months)" error={errors.min_membership_months?.message}>
-            <NmInput
-              type="number"
-              min={0}
-              error={!!errors.min_membership_months}
-              {...register("min_membership_months")}
-            />
-          </NmField>
-          <NmField label="Min contributions (months)" error={errors.min_contribution_months?.message}>
-            <NmInput
-              type="number"
-              min={0}
-              error={!!errors.min_contribution_months}
-              {...register("min_contribution_months")}
-            />
-          </NmField>
-        </div>
-
-        <NmField
-          label="Auto-approval threshold (₦)"
-          hint="Amounts at or below this are auto-approved (0 disables)"
-          error={errors.auto_approval_threshold?.message}
-        >
-          <NmInput
-            type="number"
-            min={0}
-            error={!!errors.auto_approval_threshold}
-            {...register("auto_approval_threshold")}
-          />
-        </NmField>
+        </SetupFormSection>
 
         {serverError && <NmErrorBanner message={serverError} />}
       </form>

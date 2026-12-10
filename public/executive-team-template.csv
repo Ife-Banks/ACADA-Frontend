@@ -1,0 +1,3 @@
+email,first_name,last_name,phone,role_code,employee_no,payroll_no,department,faculty,designation
+ada.okafor@example.com,Ada,Okafor,+2348012345678,EXECUTIVE,EMP001,PAY001,Finance,Administration,Treasurer
+chidi.nwosu@example.com,Chidi,Nwosu,+2348098765432,COMMITTEE_MEMBER,EMP002,PAY002,Engineering,Works,Committee Member

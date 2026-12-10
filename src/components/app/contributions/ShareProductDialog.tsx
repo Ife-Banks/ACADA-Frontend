@@ -18,6 +18,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { CalendarDays, Coins, Layers, Tag } from "lucide-react";
 import { NmDialog } from "@/components/app/shared/NmDialog";
+import { SetupFormSection } from "@/components/app/shared/SetupFormSection";
 import {
   NmField,
   NmInput,
@@ -166,11 +167,11 @@ export function ShareProductDialog({ open, onClose, product }: Props) {
 
   return (
     <NmDialog
-      className="share-products-dialog"
+      className="share-products-dialog max-w-2xl"
       open={open}
       onClose={handleClose}
       title={product ? "Edit share product" : "New share product"}
-      description="Members buy units at a fixed price; dividends are paid on fully paid units."
+      description="Define the share price, ownership rules and when members can subscribe."
       confirmLabel={
         isPending
           ? product
@@ -183,123 +184,57 @@ export function ShareProductDialog({ open, onClose, product }: Props) {
       onConfirm={handleSubmit(onSubmit)}
       loading={isPending}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-        <NmField label="Product name" error={errors.name?.message} required>
-          <NmInput
-            icon={Layers}
-            placeholder="e.g. Ordinary Shares"
-            error={!!errors.name}
-            {...register("name")}
-          />
-        </NmField>
-
-        <NmField
-          label="Code"
-          hint="Short slug used in records, e.g. ord-shares"
-          error={errors.code?.message}
-          required
-        >
-          <NmInput
-            icon={Tag}
-            placeholder="e.g. ord-shares"
-            error={!!errors.code}
-            {...register("code")}
-          />
-        </NmField>
-
-        <NmField label="Description" error={errors.description?.message}>
-          <NmTextarea
-            rows={2}
-            placeholder="What does this share issue represent?"
-            error={!!errors.description}
-            {...register("description")}
-          />
-        </NmField>
-
-        <div className="grid grid-cols-2 gap-3">
-          <NmField
-            label="Price per unit (₦)"
-            error={errors.price_per_unit?.message}
-            required
-          >
-            <NmInput
-              icon={Coins}
-              type="number"
-              min={0}
-              step="0.01"
-              placeholder="e.g. 10000"
-              error={!!errors.price_per_unit}
-              {...register("price_per_unit")}
-            />
+      <form onSubmit={handleSubmit(onSubmit)} className="setup-product-form" noValidate>
+        <SetupFormSection title="Share product details" description="Choose how this share issue appears to members.">
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Product name" error={errors.name?.message} required>
+              <NmInput icon={Layers} placeholder="e.g. Ordinary Shares" error={!!errors.name} {...register("name")} />
+            </NmField>
+            <NmField label="Product code" hint="A unique short code for reports, e.g. ord-shares." error={errors.code?.message} required>
+              <NmInput icon={Tag} placeholder="e.g. ord-shares" autoCapitalize="none" error={!!errors.code} {...register("code")} />
+            </NmField>
+          </div>
+          <NmField label="Description" error={errors.description?.message}>
+            <NmTextarea rows={2} placeholder="What does this share issue represent?" error={!!errors.description} {...register("description")} />
           </NmField>
-          <NmField
-            label="Effective from"
-            error={errors.effective_from?.message}
-            required
-          >
-            <NmInput
-              icon={CalendarDays}
-              type="date"
-              error={!!errors.effective_from}
-              {...register("effective_from")}
-            />
-          </NmField>
-        </div>
+        </SetupFormSection>
 
-        <NmField
-          label="Ownership model"
-          hint="Unitary: each member may hold exactly one unit. Multi: members may buy several units."
-          error={errors.ownership_model?.message}
-          required
-        >
-          <NmSelect error={!!errors.ownership_model} {...register("ownership_model")}>
-            <option value="unitary">One unit per member</option>
-            <option value="multi">Multiple units per member</option>
-          </NmSelect>
-        </NmField>
+        <SetupFormSection title="Price and availability" description="Set the price members pay for each share and when subscriptions begin.">
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Price per unit (₦)" hint="Every unit in this issue uses this price." error={errors.price_per_unit?.message} required>
+              <NmInput icon={Coins} type="number" min={0} step="0.01" placeholder="e.g. 10000" error={!!errors.price_per_unit} {...register("price_per_unit")} />
+            </NmField>
+            <NmField label="Effective from" error={errors.effective_from?.message} required>
+              <NmInput icon={CalendarDays} type="date" error={!!errors.effective_from} {...register("effective_from")} />
+            </NmField>
+          </div>
+          <NmField label="Ownership model" hint="Choose one unit per member, or allow members to buy multiple units." error={errors.ownership_model?.message} required>
+            <NmSelect error={!!errors.ownership_model} {...register("ownership_model")}>
+              <option value="unitary">One unit per member</option>
+              <option value="multi">Multiple units per member</option>
+            </NmSelect>
+          </NmField>
+        </SetupFormSection>
 
-        <div className="grid grid-cols-3 gap-3">
-          <NmField label="Min units" error={errors.min_units?.message} required>
-            <NmInput
-              type="number"
-              min={1}
-              error={!!errors.min_units}
-              {...register("min_units")}
-            />
-          </NmField>
-          <NmField label="Max units" error={errors.max_units?.message}>
-            <NmInput
-              type="number"
-              min={1}
-              placeholder="No limit"
-              error={!!errors.max_units}
-              {...register("max_units")}
-            />
-          </NmField>
-          <NmField label="Authorized units" error={errors.authorized_units?.message}>
-            <NmInput
-              type="number"
-              min={1}
-              placeholder="Optional"
-              error={!!errors.authorized_units}
-              {...register("authorized_units")}
-            />
-          </NmField>
-        </div>
+        <SetupFormSection title="Unit limits" description="Control the minimum and maximum a member may hold.">
+          <div className="setup-form-grid setup-form-grid-three">
+            <NmField label="Minimum units" error={errors.min_units?.message} required>
+              <NmInput type="number" min={1} placeholder="e.g. 1" error={!!errors.min_units} {...register("min_units")} />
+            </NmField>
+            <NmField label="Maximum per member" hint="Leave blank for no limit." error={errors.max_units?.message}>
+              <NmInput type="number" min={1} placeholder="No limit" error={!!errors.max_units} {...register("max_units")} />
+            </NmField>
+            <NmField label="Authorized units" hint="Total units this issue can offer; optional." error={errors.authorized_units?.message}>
+              <NmInput type="number" min={1} placeholder="Optional" error={!!errors.authorized_units} {...register("authorized_units")} />
+            </NmField>
+          </div>
+        </SetupFormSection>
 
-        <label className="flex items-start gap-3 rounded-xl nm-inset px-4 py-3 cursor-pointer">
-          <input
-            type="checkbox"
-            className="mt-0.5 h-4 w-4 accent-brand-primary"
-            {...register("is_active")}
-          />
+        <label className="setup-form-toggle">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-primary" {...register("is_active")} />
           <span>
-            <span className="block text-sm font-semibold text-foreground">
-              Offer this product to members
-            </span>
-            <span className="block text-xs text-muted-foreground mt-0.5">
-              Inactive products stay on record but cannot be subscribed to.
-            </span>
+            <span className="block text-sm font-semibold text-foreground">Offer this product to members</span>
+            <span className="block text-xs text-muted-foreground mt-0.5">Members can subscribe while the product is active. Inactive products remain on record.</span>
           </span>
         </label>
 

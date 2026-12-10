@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   Circle,
   CircleDashed,
+  Download,
   FileSpreadsheet,
   Landmark,
   Loader2,
@@ -45,7 +46,8 @@ import { CreateLoanProductDialog } from "@/components/app/loans/CreateLoanProduc
 import { ShareProductDialog } from "@/components/app/contributions/ShareProductDialog";
 import type { TenantOnboardingStep } from "@/lib/types";
 
-type DialogKind = "import" | "plan" | "share" | "loan" | "cycle" | null;
+type DialogKind = "memberImport" | "executiveImport" | "plan" | "share" | "loan" | "cycle" | null;
+type StepAction = "import" | "plan" | "share" | "loan" | "cycle" | "link";
 
 interface StepMeta {
   title: string;
@@ -70,7 +72,7 @@ const STATIC_STEPS: Record<string, StepMeta> = {
 };
 
 /** Per-key copy and the action each wizard step performs. */
-const STEP_META: Record<string, StepMeta & { action?: DialogKind | "link" }> = {
+const STEP_META: Record<string, StepMeta & { action?: StepAction }> = {
   rules_configured: {
     title: "Business rules",
     description:
@@ -88,7 +90,7 @@ const STEP_META: Record<string, StepMeta & { action?: DialogKind | "link" }> = {
   executives_invited: {
     title: "Invite your executive team",
     description:
-      "Officers (EXECUTIVE / COMMITTEE_MEMBER) confirm contributions, approve loans and work the ledger. Import them with role_code set, or add them individually.",
+      "Upload a CSV with email, first_name and last_name for each officer. Add role_code to assign EXECUTIVE or COMMITTEE_MEMBER; use the template below for an example.",
     icon: Users,
     action: "import",
   },
@@ -257,9 +259,9 @@ export function OnboardingWizard() {
                 step={step}
                 meta={meta}
                 onAction={() => {
-                  if (meta.action && meta.action !== "link") {
-                    setDialog(meta.action);
-                  }
+                  if (step.key === "executives_invited") setDialog("executiveImport");
+                  else if (step.key === "members_imported") setDialog("memberImport");
+                  else if (meta.action && meta.action !== "link" && meta.action !== "import") setDialog(meta.action);
                 }}
               />
             </li>
@@ -274,10 +276,11 @@ export function OnboardingWizard() {
 
       {/* Reused setup dialogs */}
       <ImportMembersDialog
-        open={dialog === "import"}
+        open={dialog === "memberImport" || dialog === "executiveImport"}
+        purpose={dialog === "executiveImport" ? "executives" : "members"}
         onClose={closeDialog}
       />
-      <PlanDialog open={dialog === "plan"} onClose={closeDialog} />
+      <PlanDialog open={dialog === "plan"} onClose={closeDialog} defaultOnCreate />
       <ShareProductDialog open={dialog === "share"} onClose={closeDialog} />
       <CreateLoanProductDialog
         open={dialog === "loan"}
@@ -306,12 +309,23 @@ function WizardStepCard({
   onAction,
 }: {
   step: TenantOnboardingStep;
-  meta: StepMeta & { action?: DialogKind | "link" };
+  meta: StepMeta & { action?: StepAction };
   onAction: () => void;
 }) {
   const Icon = meta.icon;
   const actionable =
     meta.action && meta.action !== "link" && (!step.done || meta.action === "import");
+  const actionLabel = step.key === "executives_invited"
+    ? step.done ? "Invite more officers" : "Import executive team"
+    : step.key === "members_imported"
+      ? step.done ? "Add more members" : "Import members"
+      : step.key === "contribution_plan"
+        ? step.done ? "Add another plan" : "Create contribution plan"
+        : step.key === "share_product"
+          ? step.done ? "Add another product" : "Create share product"
+          : step.key === "loan_product"
+            ? step.done ? "Add another product" : "Create loan product"
+            : step.done ? "Add more" : "Set up";
 
   return (
     <div className="onboarding-step-card nm-raised rounded-2xl p-5 flex items-start gap-4">
@@ -338,6 +352,15 @@ function WizardStepCard({
         <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
           {meta.description}
         </p>
+        {step.key === "executives_invited" && (
+          <div className="onboarding-executive-guide">
+            <p><strong>Required columns:</strong> <code>email, first_name, last_name</code></p>
+            <p><strong>Officer roles:</strong> <code>EXECUTIVE</code> manages cycles, schedules, loan approvals and the financial ledger. <code>COMMITTEE_MEMBER</code> has read-only access to financials and loan applications.</p>
+            <a href="/executive-team-template.csv" download>
+              <Download aria-hidden="true" /> Download example CSV
+            </a>
+          </div>
+        )}
         {step.detail && (
           <p className="text-xs font-semibold text-foreground mt-1.5">
             {step.detail}
@@ -350,7 +373,7 @@ function WizardStepCard({
               onClick={onAction}
               className="nm-btn-primary rounded-xl px-4 py-2 text-sm font-semibold text-white"
             >
-              {step.done ? "Add more" : "Set up"}
+              {actionLabel}
             </button>
           )}
           {step.key === "rules_configured" && (

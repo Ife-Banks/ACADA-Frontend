@@ -18,6 +18,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { CalendarDays, Coins, PiggyBank } from "lucide-react";
 import { NmDialog } from "@/components/app/shared/NmDialog";
+import { SetupFormSection } from "@/components/app/shared/SetupFormSection";
 import {
   NmField,
   NmInput,
@@ -69,9 +70,10 @@ interface Props {
   open: boolean;
   onClose: () => void;
   plan?: ContributionPlan | null;
+  defaultOnCreate?: boolean;
 }
 
-export function PlanDialog({ open, onClose, plan }: Props) {
+export function PlanDialog({ open, onClose, plan, defaultOnCreate = false }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
@@ -89,7 +91,7 @@ export function PlanDialog({ open, onClose, plan }: Props) {
       effective_to: "",
       description: "",
       allows_extra: true,
-      is_default: false,
+      is_default: defaultOnCreate,
     },
   });
 
@@ -102,9 +104,9 @@ export function PlanDialog({ open, onClose, plan }: Props) {
       effective_to: plan?.effective_to ?? "",
       description: plan?.description ?? "",
       allows_extra: plan?.allows_extra ?? true,
-      is_default: plan?.is_default ?? false,
+      is_default: plan?.is_default ?? defaultOnCreate,
     });
-  }, [open, plan, reset]);
+  }, [open, plan, defaultOnCreate, reset]);
 
   // Closing clears the stale error so the next open starts clean.
   function handleClose() {
@@ -159,114 +161,61 @@ export function PlanDialog({ open, onClose, plan }: Props) {
 
   return (
     <NmDialog
-      className="plans-dialog"
+      className="plans-dialog max-w-2xl"
       open={open}
       onClose={handleClose}
       title={plan ? "Edit contribution plan" : "New contribution plan"}
-      description="Monthly cycles generate member entries from the active default plan."
+      description="Set the regular savings amount members contribute and when the plan applies."
       confirmLabel={isPending ? "Saving…" : plan ? "Save changes" : "Create plan"}
       onConfirm={handleSubmit((values) => mutate(values))}
       loading={isPending}
     >
       <form
         onSubmit={handleSubmit((values) => mutate(values))}
-        className="flex flex-col gap-4"
+        className="setup-product-form"
         noValidate
       >
-        <NmField label="Plan name" error={errors.plan_name?.message} required>
-          <NmInput
-            icon={PiggyBank}
-            placeholder="e.g. Standard Monthly"
-            error={!!errors.plan_name}
-            {...register("plan_name")}
-          />
-        </NmField>
-
-        <NmField
-          label="Fixed monthly amount (₦)"
-          error={errors.amount_fixed?.message}
-          required
-        >
-          <NmInput
-            icon={Coins}
-            type="number"
-            min={0}
-            placeholder="e.g. 25000"
-            error={!!errors.amount_fixed}
-            {...register("amount_fixed")}
-          />
-        </NmField>
-
-        <div className="grid grid-cols-2 gap-3">
-          <NmField
-            label="Effective from"
-            error={errors.effective_from?.message}
-            required
-          >
-            <NmInput
-              icon={CalendarDays}
-              type="date"
-              error={!!errors.effective_from}
-              {...register("effective_from")}
-            />
+        <SetupFormSection title="Plan details" description="Name the contribution plan and set the amount expected each month.">
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Plan name" error={errors.plan_name?.message} required>
+              <NmInput icon={PiggyBank} placeholder="e.g. Standard Monthly" error={!!errors.plan_name} {...register("plan_name")} />
+            </NmField>
+            <NmField label="Fixed monthly amount (₦)" hint="The scheduled contribution for each member." error={errors.amount_fixed?.message} required>
+              <NmInput icon={Coins} type="number" min={0} placeholder="e.g. 25000" error={!!errors.amount_fixed} {...register("amount_fixed")} />
+            </NmField>
+          </div>
+          <NmField label="Description" error={errors.description?.message}>
+            <NmTextarea rows={2} placeholder="What does this plan cover?" error={!!errors.description} {...register("description")} />
           </NmField>
-          <NmField
-            label="Effective to"
-            error={errors.effective_to?.message}
-            hint="Leave blank for no end date."
-          >
-            <NmInput
-              icon={CalendarDays}
-              type="date"
-              error={!!errors.effective_to}
-              {...register("effective_to")}
-            />
-          </NmField>
-        </div>
+        </SetupFormSection>
 
-        <NmField label="Description" error={errors.description?.message}>
-          <NmTextarea
-            rows={2}
-            placeholder="What does this plan cover?"
-            error={!!errors.description}
-            {...register("description")}
-          />
-        </NmField>
+        <SetupFormSection title="Effective dates" description="Choose when this contribution amount starts and, optionally, when it ends.">
+          <div className="setup-form-grid setup-form-grid-two">
+            <NmField label="Effective from" error={errors.effective_from?.message} required>
+              <NmInput icon={CalendarDays} type="date" error={!!errors.effective_from} {...register("effective_from")} />
+            </NmField>
+            <NmField label="Effective to" error={errors.effective_to?.message} hint="Leave blank to keep the plan open-ended.">
+              <NmInput icon={CalendarDays} type="date" error={!!errors.effective_to} {...register("effective_to")} />
+            </NmField>
+          </div>
+        </SetupFormSection>
 
-        <div className="flex flex-col gap-2">
-          <label className="flex items-start gap-3 rounded-xl nm-inset px-4 py-3 cursor-pointer">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-brand-primary"
-              {...register("allows_extra")}
-            />
+        <SetupFormSection title="How cycles use this plan" description="Monthly cycles use the active default plan to create contribution entries.">
+          <label className="setup-form-toggle">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-primary" {...register("allows_extra")} />
             <span>
-              <span className="block text-sm font-semibold text-foreground">
-                Allow extra contributions
-              </span>
-              <span className="block text-xs text-muted-foreground mt-0.5">
-                Members may contribute more than the fixed monthly amount.
-              </span>
+              <span className="block text-sm font-semibold text-foreground">Allow extra contributions</span>
+              <span className="block text-xs text-muted-foreground mt-0.5">Members may contribute more than the fixed monthly amount.</span>
             </span>
           </label>
-
-          <label className="flex items-start gap-3 rounded-xl nm-inset px-4 py-3 cursor-pointer">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-brand-primary"
-              {...register("is_default")}
-            />
+          <label className="setup-form-toggle">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-primary" {...register("is_default")} />
             <span>
-              <span className="block text-sm font-semibold text-foreground">
-                Use as the default plan
-              </span>
-              <span className="block text-xs text-muted-foreground mt-0.5">
-                Required for monthly cycles to generate entries. Any previous
-                default is cleared.
-              </span>
+              <span className="block text-sm font-semibold text-foreground">Use as the default plan</span>
+              <span className="block text-xs text-muted-foreground mt-0.5">Required to generate entries when a monthly cycle opens. Setting this clears the previous default.</span>
             </span>
           </label>
-        </div>
+        </SetupFormSection>
 
         {serverError && <NmErrorBanner message={serverError} />}
       </form>

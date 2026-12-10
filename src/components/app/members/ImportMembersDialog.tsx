@@ -14,7 +14,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FileUp, FileText, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { FileUp, FileText, AlertTriangle, CheckCircle2, Download } from "lucide-react";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmErrorBanner } from "@/components/app/shared/NmField";
 import { importMembersCsv, type MemberImportResult } from "@/lib/api/members";
@@ -28,9 +28,10 @@ const OPTIONAL_COLUMNS =
 interface Props {
   open: boolean;
   onClose: () => void;
+  purpose?: "members" | "executives";
 }
 
-export function ImportMembersDialog({ open, onClose }: Props) {
+export function ImportMembersDialog({ open, onClose, purpose = "members" }: Props) {
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -43,7 +44,8 @@ export function ImportMembersDialog({ open, onClose }: Props) {
       setResult(data);
       queryClient.invalidateQueries({ queryKey: qk.members.all });
       if (data.failed_rows === 0) {
-        toast.success(`Imported ${data.successful_rows} member${data.successful_rows === 1 ? "" : "s"}.`);
+        const people = purpose === "executives" ? "officer" : "member";
+        toast.success(`Added ${data.successful_rows} ${people}${data.successful_rows === 1 ? "" : "s"} and sent invitations.`);
       } else {
         toast.warning(
           `${data.successful_rows} imported, ${data.failed_rows} failed — see details below.`
@@ -73,25 +75,55 @@ export function ImportMembersDialog({ open, onClose }: Props) {
 
   return (
     <NmDialog
-      className="platform-dialog"
+      className="platform-dialog import-members-dialog max-w-xl"
       open={open}
       onClose={handleClose}
-      title="Import members from CSV"
-      description="Each row creates an account and sends an invitation email, same as adding a member manually."
-      confirmLabel={isPending ? "Importing…" : "Import"}
+      title={purpose === "executives" ? "Invite your executive team" : "Import members from CSV"}
+      description={
+        purpose === "executives"
+          ? "Upload your officers with the correct role codes. Each valid row creates an account and sends an invitation email."
+          : "Each valid row creates an account and sends an invitation email, same as adding a member manually."
+      }
+      confirmLabel={
+        isPending
+          ? "Importing…"
+          : purpose === "executives"
+            ? "Import and invite officers"
+            : "Import and invite members"
+      }
       onConfirm={() => file && mutate(file)}
       loading={isPending}
       confirmDisabled={!file || isPending}
     >
       <div className="flex flex-col gap-4">
-        <div className="nm-inset rounded-xl px-4 py-3 text-xs text-muted-foreground leading-relaxed">
-          <p className="font-semibold text-foreground mb-1">Required columns</p>
-          <p className="font-mono">{REQUIRED_COLUMNS}</p>
-          <p className="font-semibold text-foreground mt-2 mb-1">Optional columns</p>
-          <p className="font-mono">{OPTIONAL_COLUMNS}</p>
-          <p className="mt-2">
-            role_code defaults to MEMBER. Up to 500 rows per file.
-          </p>
+        <div className="import-guide">
+          <div>
+            <p className="import-guide-title">CSV columns</p>
+            <p className="import-guide-label">Required</p>
+            <code>{REQUIRED_COLUMNS}</code>
+            <p className="import-guide-label">Optional</p>
+            <code>{OPTIONAL_COLUMNS}</code>
+          </div>
+          <div>
+            <p className="import-guide-title">Application roles</p>
+            <ul className="import-role-list">
+              <li><code>EXECUTIVE</code><span>Manages cycles, schedules, loan approvals and the financial ledger.</span></li>
+              <li><code>COMMITTEE_MEMBER</code><span>Read-only access to financial and loan information.</span></li>
+              <li><code>MEMBER</code><span>Standard cooperative member. This is the default if role_code is omitted.</span></li>
+              <li><code>SOCIETY_ADMIN</code><span>Manages society setup, members and settings. Reserve for society administrators.</span></li>
+              <li><code>SUPER_ADMIN</code><span>Platform-only role; it cannot be assigned through a society import.</span></li>
+            </ul>
+          </div>
+          <div className="import-guide-example">
+            <div>
+              <p className="import-guide-title">Example executive row</p>
+              <code>ada.okafor@example.com,Ada,Okafor,+2348012345678,EXECUTIVE,EMP001,PAY001,Finance,Administration,Treasurer</code>
+            </div>
+            <a href="/executive-team-template.csv" download className="import-template-link">
+              <Download aria-hidden="true" /> Download executive CSV template
+            </a>
+          </div>
+          <p className="import-guide-footnote">Use one person per row, keep the first line as the header, and replace the sample names and email addresses before importing. Up to 500 rows per file.</p>
         </div>
 
         <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border px-4 py-8 cursor-pointer hover:border-brand-primary/50 transition-colors">
