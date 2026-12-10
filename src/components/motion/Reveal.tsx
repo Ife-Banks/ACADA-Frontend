@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Reveal — ACADA's single entrance-animation system.
+ * Reveal — CoopLedger's single entrance-animation system.
  *
  * Every scroll reveal on every page is driven by this component, and every
  * variant's numbers live in `components/motion/reveal.config.ts`. Nothing

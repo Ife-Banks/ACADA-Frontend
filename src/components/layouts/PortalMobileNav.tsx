@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { LogOut, Menu, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { AppHomeLink } from "./AppHomeLink";
 
 interface PortalNavItem {
   label: string;
@@ -21,10 +22,10 @@ export function PortalMobileNav({ items, subtitle }: { items: PortalNavItem[]; s
   return (
     <header className="portal-mobile-header">
       <div className="portal-mobile-topline">
-        <Link href="/" className="portal-mobile-brand">
-          <span className="portal-brand-mark">A</span>
-          <span><strong>ACADA</strong><small>{subtitle}</small></span>
-        </Link>
+        <AppHomeLink className="portal-mobile-brand">
+          <span className="portal-brand-mark">C</span>
+          <span><strong>CoopLedger</strong><small>{subtitle}</small></span>
+        </AppHomeLink>
         <button
           type="button"
           className="portal-mobile-toggle"

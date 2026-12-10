@@ -228,7 +228,7 @@ export function TenantsExplorer() {
         <div>
           <p className="tenants-eyebrow">PLATFORM DIRECTORY</p>
           <h1>Cooperative societies</h1>
-          <p>Manage every society on ACADA from one workspace.</p>
+          <p>Manage every society on CoopLedger from one workspace.</p>
         </div>
         <button
           type="button"

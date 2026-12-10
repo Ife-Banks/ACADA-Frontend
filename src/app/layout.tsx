@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "ACADA Cooperative",
-    template: "%s | ACADA Cooperative",
+    default: "CoopLedger",
+    template: "%s | CoopLedger",
   },
   description:
     "Cooperative Society Management Platform — contributions, loans, and deduction schedules.",

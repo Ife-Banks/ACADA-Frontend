@@ -184,7 +184,7 @@ export function TenantBrandingForm({ tenantId, branding }: Props) {
       >
         <NmInput
           icon={Palette}
-          placeholder="e.g. ACADA Coop"
+              placeholder="e.g. Ibadan Staff Cooperative"
           error={!!errors.app_name_override}
           {...register("app_name_override")}
         />

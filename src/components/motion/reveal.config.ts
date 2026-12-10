@@ -1,5 +1,5 @@
 /**
- * reveal.config.ts — the single source of truth for ACADA's motion system.
+ * reveal.config.ts — the single source of truth for CoopLedger's motion system.
  *
  * Every entrance style and every hover behaviour reads its numbers from here,
  * so the feel of the app can be retuned globally without touching a page.

@@ -53,7 +53,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         {children}
-        {/* Sonner toast stack — position top-right, ACADA brand */}
+        {/* Sonner toast stack — position top-right, CoopLedger brand */}
         <Toaster
           position="top-right"
           richColors

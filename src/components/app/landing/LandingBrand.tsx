@@ -1,15 +1,14 @@
-import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { AppHomeLink } from "@/components/layouts/AppHomeLink";
 
 export function LandingBrand({ footer = false }: { footer?: boolean }) {
   return (
-    <Link
-      href="/"
+    <AppHomeLink
       className={cn(footer ? "landing-footer-brand" : "landing-brand")}
-      aria-label="ACADA Cooperative home"
+      ariaLabel="CoopLedger home"
     >
-      <span className="landing-logo-mark" aria-hidden="true">A</span>
-      <span>ACADA <small>COOPERATIVE</small></span>
-    </Link>
+      <span className="landing-logo-mark" aria-hidden="true">C</span>
+      <span>CoopLedger <small>COOPERATIVE</small></span>
+    </AppHomeLink>
   );
 }

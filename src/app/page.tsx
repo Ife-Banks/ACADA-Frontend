@@ -21,9 +21,9 @@ import { Reveal, RevealText } from "@/components/motion/Reveal";
 import { TiltCard } from "@/components/motion/TiltCard";
 
 export const metadata: Metadata = {
-  title: "ACADA Cooperative — A clearer way to run your cooperative",
+  title: "CoopLedger — A clearer way to run your cooperative",
   description:
-    "Keep cooperative contributions, loan applications, and payroll deduction schedules organized in one place with ACADA.",
+    "Keep cooperative contributions, loan applications, and payroll deduction schedules organized in one place with CoopLedger.",
 };
 
 const WORKFLOW = [
@@ -99,7 +99,7 @@ const ROLES = [
 
 function ProductPreview() {
   return (
-    <div className="landing-preview-wrap" role="group" aria-label="Illustrative ACADA dashboard preview">
+    <div className="landing-preview-wrap" role="group" aria-label="Illustrative CoopLedger dashboard preview">
       <div className="landing-preview-glow" aria-hidden="true" />
       <div className="landing-preview-card">
         <div className="flex items-center justify-between border-b border-landing-line px-5 py-4 sm:px-6">
@@ -338,7 +338,7 @@ export default function LandingPage() {
                 <div className="relative z-10 max-w-2xl">
                   <p className="landing-cta-eyebrow">Bring your cooperative together</p>
                   <h2>Make every contribution easier to follow.</h2>
-                  <p>Join your society on ACADA and keep your cooperative’s records moving with the people who rely on them.</p>
+                  <p>Join your society on CoopLedger and keep your cooperative’s records moving with the people who rely on them.</p>
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                     <LandingButton href="/login" variant="light" cursorLabel="Sign in">Sign in to your society <ArrowRight className="h-4 w-4" /></LandingButton>
                   </div>

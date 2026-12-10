@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArrowDownToLine, CircleDollarSign, FileSpreadsheet, PiggyBank } from "lucide-react";
+import { AppHomeLink } from "@/components/layouts/AppHomeLink";
 
 const BENEFITS = [
   {
@@ -21,21 +21,21 @@ const BENEFITS = [
 
 export function AuthBrandPanel() {
   return (
-    <aside className="auth-brand-panel" aria-label="About ACADA Cooperative">
+    <aside className="auth-brand-panel" aria-label="About CoopLedger">
       <div className="auth-brand-decoration auth-brand-decoration-top" aria-hidden="true" />
       <div className="auth-brand-decoration auth-brand-decoration-bottom" aria-hidden="true" />
       <div className="auth-brand-grid" aria-hidden="true" />
 
-      <Link href="/" className="auth-brand-lockup" aria-label="ACADA Cooperative home">
-        <span className="auth-brand-mark">A</span>
-        <span>ACADA <small>COOPERATIVE</small></span>
-      </Link>
+      <AppHomeLink className="auth-brand-lockup" ariaLabel="CoopLedger home">
+        <span className="auth-brand-mark">C</span>
+        <span>CoopLedger <small>COOPERATIVE</small></span>
+      </AppHomeLink>
 
       <div className="auth-brand-content">
         <p className="auth-brand-eyebrow"><span /> Your cooperative, in clear view</p>
         <h2>Make the work behind every contribution easier.</h2>
         <p className="auth-brand-description">
-          ACADA brings member records, loan activity, and payroll deductions into one organized workspace.
+          CoopLedger brings member records, loan activity, and payroll deductions into one organized workspace.
         </p>
 
         <div className="auth-benefit-list">

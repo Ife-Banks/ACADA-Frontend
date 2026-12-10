@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { BarChart3, Building2, LogOut, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { AppHomeLink } from "./AppHomeLink";
 
 const NAV = [
   { label: "Overview", href: "/platform/stats", icon: BarChart3 },
@@ -14,13 +15,13 @@ const NAV = [
 
 function Brand() {
   return (
-    <Link href="/platform/stats" className="platform-brand" aria-label="ACADA platform overview">
-      <span className="platform-brand-mark">A</span>
+    <AppHomeLink className="platform-brand" ariaLabel="CoopLedger platform overview">
+      <span className="platform-brand-mark">C</span>
       <span className="platform-brand-copy">
-        <strong>ACADA</strong>
+        <strong>CoopLedger</strong>
         <small>PLATFORM CONSOLE</small>
       </span>
-    </Link>
+    </AppHomeLink>
   );
 }
 

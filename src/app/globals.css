@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
-/* ─── ACADA Brand Design Tokens ─────────────────────────────── */
+/* ─── CoopLedger Brand Design Tokens ─────────────────────────── */
 :root {
   /* Core palette */
   --background: #ffffff;
   --foreground: #0f172a;
 
-  /* ACADA brand */
+  /* CoopLedger brand */
   --brand-primary: #1a56db;
   --brand-secondary: #7e3af2;
   --brand-primary-hover: #1648c0;
@@ -1278,7 +1278,7 @@ button.tenants-stat:hover { transform: translateY(-2px); border-color: #cbdaca; 
   .tenants-stat,button.tenants-stat,.tenants-add-button { animation: none; transition: none; }
 }
 
-/* ─── ACADA landing page system ───────────────────────────────── */
+/* ─── CoopLedger landing page system ──────────────────────────── */
 .landing-shell {
   --landing-content-width: 1160px;
   font-family: var(--font-geist-sans), sans-serif;

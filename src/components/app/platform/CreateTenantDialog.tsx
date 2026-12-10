@@ -165,7 +165,7 @@ export function CreateTenantDialog({ open, onClose }: Props) {
           </NmField>
           <NmField label="Society name" error={errors.name?.message} required>
             <NmInput
-              placeholder="e.g. ACADA Cooperative"
+              placeholder="e.g. Ibadan Staff Cooperative"
               error={!!errors.name}
               {...register("name")}
             />
