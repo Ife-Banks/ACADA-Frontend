@@ -5,7 +5,7 @@
  *
  * Mounted inside the admin/executive layouts. While setup is incomplete and
  * the admin hasn't snoozed, keep portal navigation inside the wizard except
- * for the settings and member screens needed to complete setup.
+ * for setup screens and the dashboard, which remains the portal home.
  */
 
 import { useEffect } from "react";
@@ -16,10 +16,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTenantOnboarding } from "@/hooks/useTenants";
 
 const WIZARD_PATH = "/admin/onboarding";
-const SETUP_PATHS = ["/admin/settings", "/admin/members"];
+const ACCESSIBLE_PATHS = ["/admin/settings", "/admin/members", "/executive/dashboard"];
 
-function isSetupDestination(pathname: string) {
-  return SETUP_PATHS.some(
+function isAccessibleDestination(pathname: string) {
+  return ACCESSIBLE_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`)
   );
 }
@@ -32,7 +32,7 @@ export function OnboardingGate() {
   const onboarding = useTenantOnboarding(tenantId);
 
   const data = onboarding.data;
-  const setupDestination = isSetupDestination(pathname);
+  const accessibleDestination = isAccessibleDestination(pathname);
   const snoozed =
     !!data?.snoozed_until && new Date(data.snoozed_until) > new Date();
   const shouldRedirect =
@@ -40,7 +40,7 @@ export function OnboardingGate() {
     !!data &&
     !data.complete &&
     !snoozed &&
-    !setupDestination &&
+    !accessibleDestination &&
     pathname !== WIZARD_PATH &&
     !pathname.startsWith(`${WIZARD_PATH}/`);
 
@@ -55,7 +55,7 @@ export function OnboardingGate() {
     !data ||
     data.complete ||
     snoozed ||
-    !setupDestination ||
+    !accessibleDestination ||
     pathname === "/admin/members"
   ) {
     return null;
