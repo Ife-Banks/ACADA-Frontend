@@ -152,6 +152,9 @@ interface RuleCardProps {
 }
 
 function RuleCard({ rule, expanded, onToggle }: RuleCardProps) {
+  const penalty = asObject(rule.rules?.penalty);
+  const loan = asObject(rule.rules?.loan);
+
   return (
     <div className="nm-raised rounded-2xl overflow-hidden">
       <button
@@ -196,14 +199,14 @@ function RuleCard({ rule, expanded, onToggle }: RuleCardProps) {
           <div className="rule-version-summary">
             <section>
               <h4>Missed contribution penalties</h4>
-              <p>Flat amount: <strong>{formatMoney(asObject(rule.rules?.penalty).missed_payment_flat)}</strong></p>
-              <p>Percentage of amount due: <strong>{Number(asObject(rule.rules?.penalty).missed_payment_rate ?? 0) * 100}%</strong></p>
+              <p>Flat amount: <strong>{formatMoney(penalty.missed_payment_flat)}</strong></p>
+              <p>Percentage of amount due: <strong>{Number(penalty.missed_payment_rate ?? 0) * 100}%</strong></p>
             </section>
             <section>
               <h4>Loan policy</h4>
-              <p>Escalate loans above: <strong>{formatMoney(asObject(rule.rules?.loan).escalation_threshold)}</strong></p>
-              <p>Default interest for new products: <strong>{asObject(rule.rules?.loan).default_interest_rate == null ? "Rate not set" : `${asObject(rule.rules?.loan).default_interest_rate}%`}{asObject(rule.rules?.loan).default_interest_method == null ? "" : ` · ${asObject(rule.rules?.loan).default_interest_method === "reducing" ? "Reducing balance" : "Flat"}`}</strong></p>
-              <p>Society loan-term limit: <strong>{asObject(rule.rules?.loan).max_term_months ?? "Not set"}{asObject(rule.rules?.loan).max_term_months == null ? "" : " months"}</strong></p>
+              <p>Escalate loans above: <strong>{formatMoney(loan.escalation_threshold)}</strong></p>
+              <p>Default interest for new products: <strong>{loan.default_interest_rate == null ? "Rate not set" : `${loan.default_interest_rate}%`}{loan.default_interest_method == null ? "" : ` · ${loan.default_interest_method === "reducing" ? "Reducing balance" : "Flat"}`}</strong></p>
+              <p>Society loan-term limit: <strong>{loan.max_term_months == null ? "Not set" : String(loan.max_term_months)}{loan.max_term_months == null ? "" : " months"}</strong></p>
             </section>
           </div>
           <details className="rule-raw-details">
