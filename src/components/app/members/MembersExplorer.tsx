@@ -331,6 +331,38 @@ export function MembersExplorer() {
                   }
                 />
               ) : (
+                <>
+                <div className="members-mobile-list" aria-label="Members">
+                  {pageRows.map((m) => (
+                    <article key={m.id} className="members-mobile-card">
+                      <div className="members-mobile-card-main">
+                        <Link href={`/admin/members/${m.id}`} className="members-mobile-person">
+                          <Avatar className="h-10 w-10 shrink-0">
+                            <AvatarFallback className="bg-brand-primary/10 text-brand-primary text-xs font-bold">
+                              {initialsOf(m.user.full_name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="min-w-0">
+                            <span className="members-mobile-name">{m.user.full_name}</span>
+                            <span className="members-mobile-email">{m.user.email}</span>
+                          </span>
+                        </Link>
+                        <MemberActions
+                          member={m}
+                          canManage={canManage}
+                          onRoleChange={setRoleMember}
+                          onStatusChange={setStatusMember}
+                        />
+                      </div>
+                      <div className="members-mobile-meta">
+                        <RoleBadge role={m.role.code} />
+                        <StatusBadge status={m.membership_status} />
+                        <span className="members-mobile-date">Joined {formatDate(m.created_at)}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+                <div className="members-desktop-table">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -371,44 +403,19 @@ export function MembersExplorer() {
                           {formatDate(m.created_at)}
                         </TableCell>
                         <TableCell className="text-right">
-                          {canManage ? (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl nm-chip transition-colors hover:text-foreground"
-                                aria-label={`Actions for ${m.user.full_name}`}
-                              >
-                                <MoreHorizontal className="w-4 h-4" />
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem render={<Link href={`/admin/members/${m.id}`} />}>
-                                  <ExternalLink className="size-4" />
-                                  View profile
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={() => setRoleMember(m)}>
-                                  <ShieldCheck className="size-4" />
-                                  Change role
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setStatusMember(m)}>
-                                  <UserCog className="size-4" />
-                                  Change status
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          ) : (
-                            <Link
-                              href={`/admin/members/${m.id}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
-                            >
-                              View
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </Link>
-                          )}
+                          <MemberActions
+                            member={m}
+                            canManage={canManage}
+                            onRoleChange={setRoleMember}
+                            onStatusChange={setStatusMember}
+                          />
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
+                </div>
+                </>
               )}
             </div>
 
@@ -543,6 +550,51 @@ export function MembersExplorer() {
         </>
       )}
     </div>
+  );
+}
+
+function MemberActions({
+  member,
+  canManage,
+  onRoleChange,
+  onStatusChange,
+}: {
+  member: Member;
+  canManage: boolean;
+  onRoleChange: (member: Member) => void;
+  onStatusChange: (member: Member) => void;
+}) {
+  return canManage ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl nm-chip transition-colors hover:text-foreground"
+        aria-label={`Actions for ${member.user.full_name}`}
+      >
+        <MoreHorizontal className="w-4 h-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem render={<Link href={`/admin/members/${member.id}`} />}>
+          <ExternalLink className="size-4" />
+          View profile
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => onRoleChange(member)}>
+          <ShieldCheck className="size-4" />
+          Change role
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onStatusChange(member)}>
+          <UserCog className="size-4" />
+          Change status
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : (
+    <Link
+      href={`/admin/members/${member.id}`}
+      className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
+    >
+      View <ExternalLink className="w-3.5 h-3.5" />
+    </Link>
   );
 }
 
