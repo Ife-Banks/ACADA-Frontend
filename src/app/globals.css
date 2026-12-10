@@ -670,7 +670,9 @@ body {
 .society-settings-tabs { display: flex; min-width: 0; flex-direction: column; gap: .75rem; }
 .society-settings-tab-list { display: flex; width: fit-content; max-width: 100%; gap: .15rem; overflow-x: auto; border-bottom: 1px solid var(--portal-line); }
 .society-settings-tab { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .45rem; padding: .72rem .85rem; color: var(--portal-muted); font-size: .73rem; }
-.society-settings-tab[data-active="true"] { color: var(--portal-green); }
+.society-settings-tab[data-active] { color: var(--portal-green); font-weight: 750; }
+.society-settings-tab[data-active]::after { height: 3px; border-radius: 999px; background: var(--portal-green); opacity: 1; }
+.society-settings-tab:focus-visible { outline: 3px solid rgba(224,170,67,.55); outline-offset: 2px; }
 .society-settings-content { min-width: 0; }
 .society-settings-panel { border: 1px solid var(--portal-line); border-radius: 1rem; background: var(--portal-surface); padding: clamp(1rem,2.4vw,1.5rem); box-shadow: 0 6px 22px rgba(24,61,51,.04); }
 .society-settings-panel h2 { color: var(--portal-ink); font-size: .9rem; }
@@ -937,6 +939,11 @@ body {
 .rule-editor-section { display: flex; flex-direction: column; gap: .9rem; border: 1px solid var(--portal-line); border-radius: 1rem; background: #fffefa; padding: 1rem; }
 .rule-editor-heading h3,.rule-version-summary h4 { color: var(--portal-ink); font-size: .82rem; font-weight: 750; }
 .rule-editor-heading p { margin-top: .25rem; color: var(--portal-muted); font-size: .72rem; line-height: 1.55; }
+.rule-publish-notice { display: flex; align-items: flex-start; gap: .6rem; border: 1px solid #dce8dc; border-radius: .8rem; background: #f3f7ef; padding: .75rem .85rem; color: var(--portal-green); font-size: .72rem; font-weight: 620; line-height: 1.5; }
+.rule-publish-notice svg { width: 1rem; height: 1rem; flex: 0 0 auto; margin-top: .05rem; }
+.rule-editor-sheet { --platform-line: #e1e8df; --platform-surface: #fffefa; }
+.rule-editor-sheet [data-slot="sheet-header"] { background: #fffefa; }
+.rule-editor-sheet .rule-editor-footer { background: #fffefa; }
 .rule-version-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
 .rule-version-summary section { display: grid; align-content: start; gap: .35rem; border: 1px solid var(--portal-line); border-radius: .8rem; background: #fffefa; padding: .85rem; }
 .rule-version-summary p { color: var(--portal-muted); font-size: .7rem; line-height: 1.5; }

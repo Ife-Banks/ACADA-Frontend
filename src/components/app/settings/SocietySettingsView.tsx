@@ -9,8 +9,8 @@
  * lifecycle actions (activate / suspend / deactivate) stay platform-only.
  */
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Building2, FileJson, Palette, SlidersHorizontal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -27,6 +27,8 @@ type SettingsTab = (typeof VALID_TABS)[number];
 
 export function SocietySettingsView() {
   const { tenant } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
   const [tab, setTab] = useState<SettingsTab>(
@@ -34,6 +36,21 @@ export function SocietySettingsView() {
       ? (tabParam as SettingsTab)
       : "branding"
   );
+
+  useEffect(() => {
+    if (VALID_TABS.includes(tabParam as SettingsTab)) {
+      setTab(tabParam as SettingsTab);
+    }
+  }, [tabParam]);
+
+  function selectTab(value: string | null) {
+    if (!value || !VALID_TABS.includes(value as SettingsTab)) return;
+    const nextTab = value as SettingsTab;
+    setTab(nextTab);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", nextTab);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }
 
   const tenantId = tenant?.id ?? "";
   const detail = useTenant(tenantId);
@@ -109,7 +126,7 @@ export function SocietySettingsView() {
       )}
 
       {/* Tabs */}
-      <Tabs value={tab} onValueChange={(v) => setTab(v as SettingsTab)} className="society-settings-tabs">
+      <Tabs value={tab} onValueChange={selectTab} className="society-settings-tabs">
         <TabsList variant="line" className="society-settings-tab-list">
           <TabsTrigger value="branding" className="society-settings-tab">
             <Palette className="w-4 h-4" />

@@ -139,12 +139,6 @@ function validateRuleForm(form: RuleForm) {
       return `${label} must be a number greater than or equal to 0.`;
     }
   }
-  if (form.missedPaymentRatePercent.trim() && Number(form.missedPaymentRatePercent) > 100) {
-    return "Percentage missed-payment penalty cannot exceed 100%.";
-  }
-  if (form.defaultInterestRate.trim() && Number(form.defaultInterestRate) > 100) {
-    return "Default loan interest rate cannot exceed 100%.";
-  }
   if (form.maxTermMonths.trim() && (!/^\d+$/.test(form.maxTermMonths) || Number(form.maxTermMonths) < 1)) {
     return "Maximum loan term must be a whole number of at least 1 month.";
   }
@@ -431,18 +425,18 @@ export function TenantRulesPanel({ tenantId }: Props) {
       )}
 
       <NmSheet
-        className="platform-dialog platform-sheet"
+        className="platform-dialog platform-sheet rule-editor-sheet"
         open={createOpen}
         onClose={closeEditor}
-        title={editMode ? "Edit active rule version" : "Publish rule version"}
+        title={editMode ? "Edit active business rules" : `Publish business rules${activeRule ? ` · version ${activeRule.version + 1}` : " · version 1"}`}
         description={
           editMode
-            ? "Small corrections to the live rules. For a tracked change, publish a new version instead."
-            : "Rules are evaluated against the version that was active at the time of a decision."
+            ? "Changes apply to the current version. To keep a separate audit history, publish a new version instead."
+            : "Publishing archives the current version and starts a new dated policy. Past decisions keep their original rule history."
         }
         width="sm:max-w-2xl"
         footer={
-          <div className="flex gap-3">
+          <div className="rule-editor-footer flex gap-3">
             <button
               type="button"
               onClick={closeEditor}
@@ -464,7 +458,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
                   : "Publishing…"
                 : editMode
                   ? "Save changes"
-                  : "Publish version"}
+                  : "Publish business rules"}
             </button>
           </div>
         }
@@ -475,21 +469,25 @@ export function TenantRulesPanel({ tenantId }: Props) {
           className="flex flex-col gap-4"
           noValidate
         >
-          {!editMode && (
-            <NmField
-              label="Effective from"
-              error={dateError ?? undefined}
-              required
-            >
-              <NmInput
-                icon={CalendarDays}
-                type="date"
-                max={localTodayIso()}
-                value={activeFrom}
-                onChange={(e) => setActiveFrom(e.target.value)}
-              />
+          <div className="rule-editor-section">
+            <div className="rule-editor-heading">
+              <h3>Version details</h3>
+              <p>Record when this policy starts and why it is changing.</p>
+            </div>
+            {!editMode && (
+              <NmField label="Effective from" error={dateError ?? undefined} hint="Choose today or an earlier date. Future dates cannot be published." required>
+                <NmInput icon={CalendarDays} type="date" max={localTodayIso()} value={activeFrom} onChange={(e) => setActiveFrom(e.target.value)} />
+              </NmField>
+            )}
+            <NmField label="Change notes" hint="Optional — explain the board decision or policy change for future reference.">
+              <NmTextarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Board decision: new loans use reducing balance from January." />
             </NmField>
-          )}
+          </div>
+
+          <div className="rule-publish-notice">
+            <History aria-hidden="true" />
+            <span>{editMode ? "Editing updates this version in place. Publish a new version when you need a dated change record." : `This will create version ${activeRule ? activeRule.version + 1 : 1}${activeRule ? ` and archive version ${activeRule.version}` : ""}.`}</span>
+          </div>
 
           <div className="rule-editor-section">
             <div className="rule-editor-heading">
@@ -501,7 +499,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
                 <NmInput type="number" min={0} step="0.01" placeholder="e.g. 500" value={ruleForm.missedPaymentFlat} onChange={(e) => setRuleForm((current) => ({ ...current, missedPaymentFlat: e.target.value }))} />
               </NmField>
               <NmField label="Percentage of amount due" hint="Enter 2 for 2%. Leave blank to use the flat penalty.">
-                <NmInput type="number" min={0} max={100} step="0.01" placeholder="e.g. 2" value={ruleForm.missedPaymentRatePercent} onChange={(e) => setRuleForm((current) => ({ ...current, missedPaymentRatePercent: e.target.value }))} />
+                <NmInput type="number" min={0} step="0.01" placeholder="e.g. 2" value={ruleForm.missedPaymentRatePercent} onChange={(e) => setRuleForm((current) => ({ ...current, missedPaymentRatePercent: e.target.value }))} />
               </NmField>
             </div>
           </div>
@@ -516,7 +514,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
             </NmField>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <NmField label="Default interest rate (%)" hint="Prefills the rate on new loan products. Leave blank to let the product define its own rate.">
-                <NmInput type="number" min={0} max={100} step="0.01" placeholder="e.g. 5" value={ruleForm.defaultInterestRate} onChange={(e) => setRuleForm((current) => ({ ...current, defaultInterestRate: e.target.value }))} />
+                <NmInput type="number" min={0} step="0.01" placeholder="e.g. 5" value={ruleForm.defaultInterestRate} onChange={(e) => setRuleForm((current) => ({ ...current, defaultInterestRate: e.target.value }))} />
               </NmField>
               <NmField label="Default interest method" hint="Used as the starting selection for new loan products.">
                 <NmSelect value={ruleForm.defaultInterestMethod} onChange={(e) => setRuleForm((current) => ({ ...current, defaultInterestMethod: e.target.value as RuleForm["defaultInterestMethod"] }))}>
@@ -533,15 +531,6 @@ export function TenantRulesPanel({ tenantId }: Props) {
 
           {rulesError && <NmErrorBanner message={rulesError} />}
           <p className="text-xs text-muted-foreground leading-relaxed">Leave a field blank when the society has no rule for it. Existing settings outside this form are preserved.</p>
-
-          <NmField label="Notes" hint="Optional — what changed in this version?">
-            <NmTextarea
-              rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Raised the monthly contribution and late-payment penalty."
-            />
-          </NmField>
 
           {serverError && <NmErrorBanner message={serverError} />}
         </form>
