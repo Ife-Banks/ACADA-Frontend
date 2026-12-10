@@ -7,8 +7,8 @@
  * POST /platform/tenants/{id}/rules/  → new version (backend archives the
  *                                       previously open-ended version)
  *
- * The backend stores rules as an arbitrary JSON object, so the editor is a
- * validated JSON textarea seeded with the currently active rules.
+ * The backend stores rules as an arbitrary JSON object. The UI edits the
+ * supported policy fields and preserves any additional stored keys.
  */
 
 import { useMemo, useState } from "react";
@@ -17,11 +17,11 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronRight,
-  FileJson,
   History,
   Pencil,
   Plus,
   Inbox,
+  SlidersHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +29,7 @@ import { NmSheet } from "@/components/app/shared/NmSheet";
 import {
   NmField,
   NmInput,
+  NmSelect,
   NmTextarea,
   NmErrorBanner,
 } from "@/components/app/shared/NmField";
@@ -40,7 +41,7 @@ import {
 import { qk } from "@/lib/query-keys";
 import { ApiError } from "@/lib/api/client";
 import type { TenantRuleSet } from "@/lib/types";
-import { cn, localTodayIso } from "@/lib/utils";
+import { localTodayIso } from "@/lib/utils";
 import { RuleStatusBadge } from "./PlatformBadges";
 
 function formatDate(value?: string | null) {
@@ -52,34 +53,103 @@ function formatDate(value?: string | null) {
   });
 }
 
-function prettyRules(rules: Record<string, unknown>) {
-  return JSON.stringify(rules, null, 2);
+type RuleForm = {
+  missedPaymentFlat: string;
+  missedPaymentRatePercent: string;
+  escalationThreshold: string;
+  defaultInterestRate: string;
+  defaultInterestMethod: "" | "flat" | "reducing";
+  maxTermMonths: string;
+};
+
+const EMPTY_RULE_FORM: RuleForm = {
+  missedPaymentFlat: "",
+  missedPaymentRatePercent: "",
+  escalationThreshold: "",
+  defaultInterestRate: "",
+  defaultInterestMethod: "",
+  maxTermMonths: "",
+};
+
+function asObject(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
 }
 
-/**
- * The keys the platform actually reads out of a rule set.
- *
- * The editor is a raw JSON textarea, so the contract between the society and
- * the backend has to be written down — here, and in the backend README.
- */
-const RULE_SCHEMA: { section: string; keys: string[] }[] = [
-  {
-    section: "penalty",
-    keys: [
-      "missed_payment_flat — flat penalty for a missed contribution",
-      "missed_payment_rate — penalty as a share of the amount due; used when it is above 0",
-    ],
-  },
-  {
-    section: "loan",
-    keys: [
-      "escalation_threshold — amounts above this are always escalated to the executives",
-      "default_interest_rate — pre-fills the rate on newly created loan products",
-      'default_interest_method — "flat" or "reducing" — pre-fills newly created loan products',
-      "max_term_months — society-wide ceiling on the repayment term",
-    ],
-  },
-];
+function ruleFormFrom(rules: Record<string, unknown> | null | undefined): RuleForm {
+  const penalty = asObject(rules?.penalty);
+  const loan = asObject(rules?.loan);
+  const rate = Number(penalty.missed_payment_rate ?? 0);
+  const method = loan.default_interest_method;
+  return {
+    missedPaymentFlat: penalty.missed_payment_flat == null ? "" : String(penalty.missed_payment_flat),
+    missedPaymentRatePercent: Number.isFinite(rate) && rate > 0 ? String(rate * 100) : "",
+    escalationThreshold: loan.escalation_threshold == null ? "" : String(loan.escalation_threshold),
+    defaultInterestRate: loan.default_interest_rate == null ? "" : String(loan.default_interest_rate),
+    defaultInterestMethod: method === "flat" || method === "reducing"
+      ? method
+      : "",
+    maxTermMonths: loan.max_term_months == null ? "" : String(loan.max_term_months),
+  };
+}
+
+function buildRules(form: RuleForm, current: Record<string, unknown> | null | undefined) {
+  const rules = { ...asObject(current) };
+  const penalty = { ...asObject(rules.penalty) };
+  const loan = { ...asObject(rules.loan) };
+  const setOptional = (target: Record<string, unknown>, key: string, value: string) => {
+    if (!value.trim()) delete target[key];
+    else target[key] = value.trim();
+  };
+
+  setOptional(penalty, "missed_payment_flat", form.missedPaymentFlat);
+  setOptional(penalty, "missed_payment_rate", form.missedPaymentRatePercent
+    ? String(Number(form.missedPaymentRatePercent) / 100)
+    : "");
+  setOptional(loan, "escalation_threshold", form.escalationThreshold);
+  setOptional(loan, "default_interest_rate", form.defaultInterestRate);
+  setOptional(loan, "max_term_months", form.maxTermMonths);
+  setOptional(loan, "default_interest_method", form.defaultInterestMethod);
+
+  if (Object.keys(penalty).length) rules.penalty = penalty;
+  else delete rules.penalty;
+  if (Object.keys(loan).length) rules.loan = loan;
+  else delete rules.loan;
+  return rules;
+}
+
+function formatMoney(value: unknown) {
+  if (value == null || value === "") return "Not set";
+  const amount = Number(value);
+  return Number.isFinite(amount)
+    ? new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(amount)
+    : String(value);
+}
+
+function validateRuleForm(form: RuleForm) {
+  const numericFields: Array<[string, string]> = [
+    ["Flat missed-payment penalty", form.missedPaymentFlat],
+    ["Percentage missed-payment penalty", form.missedPaymentRatePercent],
+    ["Loan escalation threshold", form.escalationThreshold],
+    ["Default loan interest rate", form.defaultInterestRate],
+  ];
+  for (const [label, value] of numericFields) {
+    if (value.trim() && (!Number.isFinite(Number(value)) || Number(value) < 0)) {
+      return `${label} must be a number greater than or equal to 0.`;
+    }
+  }
+  if (form.missedPaymentRatePercent.trim() && Number(form.missedPaymentRatePercent) > 100) {
+    return "Percentage missed-payment penalty cannot exceed 100%.";
+  }
+  if (form.defaultInterestRate.trim() && Number(form.defaultInterestRate) > 100) {
+    return "Default loan interest rate cannot exceed 100%.";
+  }
+  if (form.maxTermMonths.trim() && (!/^\d+$/.test(form.maxTermMonths) || Number(form.maxTermMonths) < 1)) {
+    return "Maximum loan term must be a whole number of at least 1 month.";
+  }
+  return null;
+}
 
 interface RuleCardProps {
   rule: TenantRuleSet;
@@ -129,11 +199,23 @@ function RuleCard({ rule, expanded, onToggle }: RuleCardProps) {
           className="px-4 pb-4"
           style={{ animation: "var(--animate-fade-up)" }}
         >
-          <div className="nm-inset rounded-xl p-3 overflow-x-auto">
-            <pre className="text-[11px] leading-relaxed font-mono text-foreground whitespace-pre-wrap break-words">
-              {prettyRules(rule.rules ?? {})}
-            </pre>
+          <div className="rule-version-summary">
+            <section>
+              <h4>Missed contribution penalties</h4>
+              <p>Flat amount: <strong>{formatMoney(asObject(rule.rules?.penalty).missed_payment_flat)}</strong></p>
+              <p>Percentage of amount due: <strong>{Number(asObject(rule.rules?.penalty).missed_payment_rate ?? 0) * 100}%</strong></p>
+            </section>
+            <section>
+              <h4>Loan policy</h4>
+              <p>Escalate loans above: <strong>{formatMoney(asObject(rule.rules?.loan).escalation_threshold)}</strong></p>
+              <p>Default interest for new products: <strong>{asObject(rule.rules?.loan).default_interest_rate == null ? "Rate not set" : `${asObject(rule.rules?.loan).default_interest_rate}%`}{asObject(rule.rules?.loan).default_interest_method == null ? "" : ` · ${asObject(rule.rules?.loan).default_interest_method === "reducing" ? "Reducing balance" : "Flat"}`}</strong></p>
+              <p>Society loan-term limit: <strong>{asObject(rule.rules?.loan).max_term_months ?? "Not set"}{asObject(rule.rules?.loan).max_term_months == null ? "" : " months"}</strong></p>
+            </section>
           </div>
+          <details className="rule-raw-details">
+            <summary>View stored rule data</summary>
+            <pre>{JSON.stringify(rule.rules ?? {}, null, 2)}</pre>
+          </details>
           <p className="text-[10px] text-muted-foreground mt-2">
             Created {formatDate(rule.created_at.slice(0, 10))}
           </p>
@@ -156,7 +238,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [activeFrom, setActiveFrom] = useState(localTodayIso());
   const [notes, setNotes] = useState("");
-  const [rulesText, setRulesText] = useState("{}");
+  const [ruleForm, setRuleForm] = useState<RuleForm>(EMPTY_RULE_FORM);
   const [dateError, setDateError] = useState<string | null>(null);
   const [rulesError, setRulesError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -210,7 +292,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
     setEditMode(mode === "edit");
     setActiveFrom(localTodayIso());
     setNotes(mode === "edit" ? (activeRule?.notes ?? "") : "");
-    setRulesText(prettyRules(activeRule?.rules ?? {}));
+    setRuleForm(ruleFormFrom(activeRule?.rules));
     setDateError(null);
     setRulesError(null);
     setServerError(null);
@@ -251,16 +333,9 @@ export function TenantRulesPanel({ tenantId }: Props) {
       }
     }
 
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(rulesText || "{}");
-    } catch {
-      setRulesError("Rules must be valid JSON.");
-      return;
-    }
-
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      setRulesError("Rules must be a JSON object.");
+    const validationError = validateRuleForm(ruleForm);
+    if (validationError) {
+      setRulesError(validationError);
       return;
     }
 
@@ -268,7 +343,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
       mode: editMode ? "edit" : "create",
       active_from: activeFrom,
       notes: notes.trim(),
-      rules: parsed as Record<string, unknown>,
+      rules: buildRules(ruleForm, activeRule?.rules),
     });
   }
 
@@ -382,7 +457,7 @@ export function TenantRulesPanel({ tenantId }: Props) {
               disabled={isPending}
               className="nm-btn-primary flex-1 flex items-center justify-center gap-2 rounded-xl bg-brand-primary py-2.5 text-sm font-semibold text-white hover:bg-brand-primary-hover transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
             >
-              <FileJson className="w-4 h-4" />
+              <SlidersHorizontal className="w-4 h-4" />
               {isPending
                 ? editMode
                   ? "Saving…"
@@ -416,51 +491,48 @@ export function TenantRulesPanel({ tenantId }: Props) {
             </NmField>
           )}
 
-          <NmField
-            label="Rules (JSON object)"
-            error={rulesError ?? undefined}
-            hint="The active version is pre-filled. Adjust values and publish."
-            required
-          >
-            <NmTextarea
-              rows={16}
-              value={rulesText}
-              onChange={(e) => setRulesText(e.target.value)}
-              spellCheck={false}
-              className={cn("font-mono text-xs", rulesError && "border-destructive")}
-            />
-          </NmField>
-
-          {/* Schema reference — the JSON editor is only useful if the keys
-              it understands are written down somewhere. */}
-          <details className="nm-inset rounded-xl px-4 py-3">
-            <summary className="text-xs font-semibold text-foreground cursor-pointer">
-              What can go in here?
-            </summary>
-            <div className="flex flex-col gap-3 mt-3">
-              {RULE_SCHEMA.map(({ section, keys }) => (
-                <div key={section}>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand-primary">
-                    {section}
-                  </p>
-                  <ul className="flex flex-col gap-1 mt-1">
-                    {keys.map((key) => (
-                      <li
-                        key={key}
-                        className="text-[11px] text-muted-foreground leading-relaxed font-mono"
-                      >
-                        {key}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Every key is optional. A key you leave out keeps the loan
-                product&apos;s own setting.
-              </p>
+          <div className="rule-editor-section">
+            <div className="rule-editor-heading">
+              <h3>Missed contribution penalties</h3>
+              <p>Choose the charge applied when a member misses a contribution. A percentage above 0% takes priority over the flat amount.</p>
             </div>
-          </details>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <NmField label="Flat penalty (₦)" hint="Leave blank if you do not use a fixed penalty.">
+                <NmInput type="number" min={0} step="0.01" placeholder="e.g. 500" value={ruleForm.missedPaymentFlat} onChange={(e) => setRuleForm((current) => ({ ...current, missedPaymentFlat: e.target.value }))} />
+              </NmField>
+              <NmField label="Percentage of amount due" hint="Enter 2 for 2%. Leave blank to use the flat penalty.">
+                <NmInput type="number" min={0} max={100} step="0.01" placeholder="e.g. 2" value={ruleForm.missedPaymentRatePercent} onChange={(e) => setRuleForm((current) => ({ ...current, missedPaymentRatePercent: e.target.value }))} />
+              </NmField>
+            </div>
+          </div>
+
+          <div className="rule-editor-section">
+            <div className="rule-editor-heading">
+              <h3>Loan policy</h3>
+              <p>These settings guide loan reviews and provide defaults when administrators create loan products. Product-specific settings can still be lower.</p>
+            </div>
+            <NmField label="Executive review threshold (₦)" hint="Loans above this amount must be reviewed by executives, even if a loan product allows automatic approval.">
+              <NmInput type="number" min={0} step="0.01" placeholder="e.g. 100000" value={ruleForm.escalationThreshold} onChange={(e) => setRuleForm((current) => ({ ...current, escalationThreshold: e.target.value }))} />
+            </NmField>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <NmField label="Default interest rate (%)" hint="Prefills the rate on new loan products. Leave blank to let the product define its own rate.">
+                <NmInput type="number" min={0} max={100} step="0.01" placeholder="e.g. 5" value={ruleForm.defaultInterestRate} onChange={(e) => setRuleForm((current) => ({ ...current, defaultInterestRate: e.target.value }))} />
+              </NmField>
+              <NmField label="Default interest method" hint="Used as the starting selection for new loan products.">
+                <NmSelect value={ruleForm.defaultInterestMethod} onChange={(e) => setRuleForm((current) => ({ ...current, defaultInterestMethod: e.target.value as RuleForm["defaultInterestMethod"] }))}>
+                  <option value="">No default</option>
+                  <option value="flat">Flat interest</option>
+                  <option value="reducing">Reducing balance</option>
+                </NmSelect>
+              </NmField>
+            </div>
+            <NmField label="Maximum loan term (months)" hint="Society-wide ceiling. Loan products cannot allow a longer repayment period. Leave blank for no society-wide limit.">
+              <NmInput type="number" min={1} step="1" placeholder="e.g. 36" value={ruleForm.maxTermMonths} onChange={(e) => setRuleForm((current) => ({ ...current, maxTermMonths: e.target.value }))} />
+            </NmField>
+          </div>
+
+          {rulesError && <NmErrorBanner message={rulesError} />}
+          <p className="text-xs text-muted-foreground leading-relaxed">Leave a field blank when the society has no rule for it. Existing settings outside this form are preserved.</p>
 
           <NmField label="Notes" hint="Optional — what changed in this version?">
             <NmTextarea
