@@ -12,6 +12,10 @@ import {
   BookOpen,
   Package,
   PiggyBank,
+  Share2,
+  Coins,
+  LogOut,
+  FileSignature,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RollLabel } from "@/components/motion/RollLabel";
@@ -24,6 +28,7 @@ const NAV = [
   { label: "Members",           href: "/admin/members",       icon: Users,          group: "Society Admin" },
   { label: "Loan Products",     href: "/admin/loan-products", icon: Package,        group: "Society Admin" },
   { label: "Contribution Plans", href: "/executive/plans",    icon: PiggyBank,      group: "Society Admin" },
+  { label: "Agreements",        href: "/executive/agreements", icon: FileSignature, group: "Society Admin" },
   { label: "Settings",          href: "/admin/settings",      icon: Settings,       group: "Society Admin" },
   // Executive features also available
   { label: "Dashboard",         href: "/executive/dashboard", icon: LayoutDashboard, group: "Executive" },
@@ -31,6 +36,9 @@ const NAV = [
   { label: "Schedules",         href: "/executive/schedules", icon: FileText,       group: "Executive" },
   { label: "Loan Applications", href: "/executive/loans",     icon: CreditCard,     group: "Executive" },
   { label: "Financial Ledger",  href: "/executive/ledger",    icon: BookOpen,       group: "Executive" },
+  { label: "Share Capital",     href: "/executive/shares",    icon: Share2,         group: "Executive" },
+  { label: "Dividends",          href: "/executive/dividends", icon: Coins,          group: "Executive" },
+  { label: "Exit Requests",     href: "/executive/exit-requests", icon: LogOut,      group: "Executive" },
 ];
 
 export function AdminSidebar() {

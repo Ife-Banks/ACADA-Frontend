@@ -266,22 +266,18 @@ export function CyclesExplorer() {
               <option value="closed">Closed</option>
             </NmSelect>
           </div>
-          <button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            disabled={!canCreateCycle}
-            title={
-              !isExecutiveOrAbove
-                ? "Committee members cannot open cycles"
-                : !defaultPlan
-                ? "Create and mark a default contribution plan first"
-                : undefined
-            }
-            className="nm-btn-primary inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary text-white font-semibold text-sm px-4 py-2.5 hover:bg-brand-primary-hover transition-colors duration-200 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-          >
-            <RefreshCw className="w-4 h-4" />
-            New cycle
-          </button>
+          {isExecutiveOrAbove && (
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              disabled={!canCreateCycle}
+              title={!defaultPlan ? "Create and mark a default contribution plan first" : undefined}
+              className="nm-btn-primary inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary text-white font-semibold text-sm px-4 py-2.5 hover:bg-brand-primary-hover transition-colors duration-200 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+            >
+              <RefreshCw className="w-4 h-4" />
+              New cycle
+            </button>
+          )}
         </div>
 
         {/* Body */}

@@ -9,7 +9,6 @@
  * lifecycle actions (activate / suspend / deactivate) stay platform-only.
  */
 
-import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Building2, FileJson, Palette, SlidersHorizontal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,22 +30,13 @@ export function SocietySettingsView() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
-  const [tab, setTab] = useState<SettingsTab>(
-    VALID_TABS.includes(tabParam as SettingsTab)
-      ? (tabParam as SettingsTab)
-      : "branding"
-  );
-
-  useEffect(() => {
-    if (VALID_TABS.includes(tabParam as SettingsTab)) {
-      setTab(tabParam as SettingsTab);
-    }
-  }, [tabParam]);
+  const tab: SettingsTab = VALID_TABS.includes(tabParam as SettingsTab)
+    ? (tabParam as SettingsTab)
+    : "branding";
 
   function selectTab(value: string | null) {
     if (!value || !VALID_TABS.includes(value as SettingsTab)) return;
     const nextTab = value as SettingsTab;
-    setTab(nextTab);
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", nextTab);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });

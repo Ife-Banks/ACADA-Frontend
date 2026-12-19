@@ -97,33 +97,41 @@ export function ImportMembersDialog({ open, onClose, purpose = "members" }: Prop
     >
       <div className="flex flex-col gap-4">
         <div className="import-guide">
-          <div>
-            <p className="import-guide-title">CSV columns</p>
-            <p className="import-guide-label">Required</p>
+          <div className="import-guide-required">
+            <p className="import-guide-title">Required CSV columns</p>
             <code>{REQUIRED_COLUMNS}</code>
-            <p className="import-guide-label">Optional</p>
-            <code>{OPTIONAL_COLUMNS}</code>
+            <p>One person per row · up to 500 rows per file</p>
           </div>
-          <div>
-            <p className="import-guide-title">Application roles</p>
-            <ul className="import-role-list">
-              <li><code>EXECUTIVE</code><span>Manages cycles, schedules, loan approvals and the financial ledger.</span></li>
-              <li><code>COMMITTEE_MEMBER</code><span>Read-only access to financial and loan information.</span></li>
-              <li><code>MEMBER</code><span>Standard cooperative member. This is the default if role_code is omitted.</span></li>
-              <li><code>SOCIETY_ADMIN</code><span>Manages society setup, members and settings. Reserve for society administrators.</span></li>
-              <li><code>SUPER_ADMIN</code><span>Platform-only role; it cannot be assigned through a society import.</span></li>
-            </ul>
-          </div>
-          <div className="import-guide-example">
-            <div>
-              <p className="import-guide-title">Example executive row</p>
-              <code>ada.okafor@example.com,Ada,Okafor,+2348012345678,EXECUTIVE,EMP001,PAY001,Finance,Administration,Treasurer</code>
+          <a href={purpose === "executives" ? "/executive-team-template.csv" : "/member-template.csv"} download className="import-template-link">
+            <Download aria-hidden="true" /> Download {purpose === "executives" ? "executive team" : "member"} CSV template
+          </a>
+          <details className="import-guide-details" open={purpose === "executives" ? true : undefined}>
+            <summary>Optional fields, roles and example data</summary>
+            <div className="import-guide-details-content">
+              <div>
+                <p className="import-guide-label">Optional columns</p>
+                <code>{OPTIONAL_COLUMNS}</code>
+                <p className="mt-1">Omit <code>role_code</code> to add someone as a standard member.</p>
+              </div>
+              <div>
+                <p className="import-guide-title">Application roles</p>
+                <ul className="import-role-list">
+                  <li><code>EXECUTIVE</code><span>Manages cycles, schedules, loan approvals and the financial ledger.</span></li>
+                  <li><code>COMMITTEE_MEMBER</code><span>Read-only access to financial and loan information.</span></li>
+                  <li><code>MEMBER</code><span>Standard cooperative member. This is the default if role_code is omitted.</span></li>
+                  <li><code>SOCIETY_ADMIN</code><span>Manages society setup, members and settings. Reserve for society administrators.</span></li>
+                  <li><code>SUPER_ADMIN</code><span>Platform-only role; it cannot be assigned through a society import.</span></li>
+                </ul>
+              </div>
+              <div className="import-guide-example">
+                <p className="import-guide-title">Example {purpose === "executives" ? "executive" : "member"} row</p>
+                <code>{purpose === "executives"
+                  ? "ada.okafor@example.com,Ada,Okafor,+2348012345678,EXECUTIVE,EMP001,PAY001,Finance,Administration,Treasurer"
+                  : "ada.okafor@example.com,Ada,Okafor,+2348012345678,MEMBER,EMP001,PAY001,Finance,Administration,Member"}</code>
+              </div>
+              <p className="import-guide-footnote">Keep the first line as the header and replace the sample name and email address before importing.</p>
             </div>
-            <a href="/executive-team-template.csv" download className="import-template-link">
-              <Download aria-hidden="true" /> Download executive CSV template
-            </a>
-          </div>
-          <p className="import-guide-footnote">Use one person per row, keep the first line as the header, and replace the sample names and email addresses before importing. Up to 500 rows per file.</p>
+          </details>
         </div>
 
         <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border px-4 py-8 cursor-pointer hover:border-brand-primary/50 transition-colors">

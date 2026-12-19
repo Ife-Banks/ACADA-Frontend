@@ -54,16 +54,17 @@ const NAV: NavItem[] = [
 
 export function ExecutiveSidebar() {
   const pathname = usePathname();
-  const { isLoading, hasRole } = useAuth();
+  const { isLoading, hasRole, role } = useAuth();
 
   // While the session is being read from its cookie the role is not known
   // yet. Rendering the full list for a frame would flash links the user
   // cannot open, so the list waits instead.
   const nav = isLoading ? [] : NAV.filter((item) => hasRole(item.roles));
+  const subtitle = role?.replace(/_/g, " ") ?? "EXECUTIVE";
 
   return (
     <div className="portal-nav-column">
-      <PortalMobileNav items={nav} subtitle="EXECUTIVE" />
+      <PortalMobileNav items={nav} subtitle={subtitle} />
     <aside className="hidden lg:flex flex-col w-64 min-h-screen bg-sidebar-bg text-sidebar-fg shrink-0">
       <SidebarBrand />
 
