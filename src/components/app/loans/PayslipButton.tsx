@@ -42,7 +42,7 @@ export function PayslipButton({ applicationId, benchmark, className }: Props) {
     }
   }
 
-  const pct = benchmark ? Math.round(Number(benchmark) * 100) : null;
+  const pct = benchmark ? Math.round(Number(benchmark) * 10000) / 100 : null;
 
   return (
     <button

@@ -8,10 +8,9 @@
  */
 
 import Link from "next/link";
-import { CheckCircle2, Circle, ArrowRight, Rocket } from "lucide-react";
+import { CheckCircle2, Circle, ArrowRight, ChevronDown, Rocket } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenantOnboarding } from "@/hooks/useTenants";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export function OnboardingChecklist() {
   const { tenant } = useAuth();
@@ -22,8 +21,10 @@ export function OnboardingChecklist() {
   if (!tenantId || !data || data.complete) return null;
 
   return (
-    <div className="nm-raised rounded-2xl p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
+    <div className="onboarding-checklist nm-raised rounded-2xl p-4 flex flex-col gap-3">
+      <details>
+        <summary>
+          <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Rocket className="w-4 h-4 text-brand-primary" />
           <h2 className="text-sm font-bold text-foreground">
@@ -34,14 +35,9 @@ export function OnboardingChecklist() {
           {data.completed}/{data.total} complete
         </span>
       </div>
+          <span className="onboarding-checklist-toggle">View steps <ChevronDown aria-hidden="true" /></span>
+        </summary>
 
-      {onboarding.isLoading ? (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-6 w-full rounded-lg" />
-          ))}
-        </div>
-      ) : (
         <ul className="flex flex-col gap-1.5">
           {data.steps.map((step) => (
             <li key={step.key} className="flex items-center gap-2 text-sm">
@@ -62,7 +58,7 @@ export function OnboardingChecklist() {
             </li>
           ))}
         </ul>
-      )}
+      </details>
 
       <Link
         href="/admin/onboarding"

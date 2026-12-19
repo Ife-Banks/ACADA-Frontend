@@ -335,7 +335,7 @@ export function LoanApplicationDetailView({ applicationId }: { applicationId: st
                       Society benchmark:{" "}
                       <span className="font-semibold text-foreground">
                         member must keep at least{" "}
-                        {Math.round(Number(application.affordability_benchmark) * 100)}
+                        {Math.round(Number(application.affordability_benchmark) * 10000) / 100}
                         % of salary
                       </span>
                       .
