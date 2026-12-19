@@ -60,6 +60,8 @@ type RuleForm = {
   defaultInterestRate: string;
   defaultInterestMethod: "" | "flat" | "reducing";
   maxTermMonths: string;
+  minDisposableIncomePercent: string;
+  payslipReview: "" | "advisory" | "required";
 };
 
 const EMPTY_RULE_FORM: RuleForm = {
@@ -69,6 +71,8 @@ const EMPTY_RULE_FORM: RuleForm = {
   defaultInterestRate: "",
   defaultInterestMethod: "",
   maxTermMonths: "",
+  minDisposableIncomePercent: "",
+  payslipReview: "",
 };
 
 function asObject(value: unknown): Record<string, unknown> {
@@ -81,7 +85,9 @@ function ruleFormFrom(rules: Record<string, unknown> | null | undefined): RuleFo
   const penalty = asObject(rules?.penalty);
   const loan = asObject(rules?.loan);
   const rate = Number(penalty.missed_payment_rate ?? 0);
+  const incomeRatio = Number(loan.min_disposable_income_ratio);
   const method = loan.default_interest_method;
+  const review = loan.payslip_review;
   return {
     missedPaymentFlat: penalty.missed_payment_flat == null ? "" : String(penalty.missed_payment_flat),
     missedPaymentRatePercent: Number.isFinite(rate) && rate > 0 ? String(rate * 100) : "",
@@ -91,6 +97,11 @@ function ruleFormFrom(rules: Record<string, unknown> | null | undefined): RuleFo
       ? method
       : "",
     maxTermMonths: loan.max_term_months == null ? "" : String(loan.max_term_months),
+    minDisposableIncomePercent:
+      Number.isFinite(incomeRatio) && incomeRatio > 0
+        ? String(Math.round(incomeRatio * 10000) / 100)
+        : "",
+    payslipReview: review === "advisory" || review === "required" ? review : "",
   };
 }
 
@@ -111,6 +122,14 @@ function buildRules(form: RuleForm, current: Record<string, unknown> | null | un
   setOptional(loan, "default_interest_rate", form.defaultInterestRate);
   setOptional(loan, "max_term_months", form.maxTermMonths);
   setOptional(loan, "default_interest_method", form.defaultInterestMethod);
+  setOptional(
+    loan,
+    "min_disposable_income_ratio",
+    form.minDisposableIncomePercent
+      ? String(Number(form.minDisposableIncomePercent) / 100)
+      : ""
+  );
+  setOptional(loan, "payslip_review", form.payslipReview);
 
   if (Object.keys(penalty).length) rules.penalty = penalty;
   else delete rules.penalty;
@@ -141,6 +160,14 @@ function validateRuleForm(form: RuleForm) {
   }
   if (form.maxTermMonths.trim() && (!/^\d+$/.test(form.maxTermMonths) || Number(form.maxTermMonths) < 1)) {
     return "Maximum loan term must be a whole number of at least 1 month.";
+  }
+  if (
+    form.minDisposableIncomePercent.trim() &&
+    (!Number.isFinite(Number(form.minDisposableIncomePercent)) ||
+      Number(form.minDisposableIncomePercent) < 0 ||
+      Number(form.minDisposableIncomePercent) > 100)
+  ) {
+    return "Minimum salary to keep must be a percentage between 0 and 100.";
   }
   return null;
 }
@@ -207,6 +234,8 @@ function RuleCard({ rule, expanded, onToggle }: RuleCardProps) {
               <p>Escalate loans above: <strong>{formatMoney(loan.escalation_threshold)}</strong></p>
               <p>Default interest for new products: <strong>{loan.default_interest_rate == null ? "Rate not set" : `${loan.default_interest_rate}%`}{loan.default_interest_method == null ? "" : ` · ${loan.default_interest_method === "reducing" ? "Reducing balance" : "Flat"}`}</strong></p>
               <p>Society loan-term limit: <strong>{loan.max_term_months == null ? "Not set" : String(loan.max_term_months)}{loan.max_term_months == null ? "" : " months"}</strong></p>
+              <p>Minimum salary to keep: <strong>{loan.min_disposable_income_ratio == null ? "33.33% (default)" : `${Math.round(Number(loan.min_disposable_income_ratio) * 10000) / 100}%`}</strong></p>
+              <p>Payslip review: <strong>{loan.payslip_review === "required" ? "Required — all applications reviewed" : "Advisory"}</strong></p>
             </section>
           </div>
           <details className="rule-raw-details">
@@ -529,6 +558,16 @@ export function TenantRulesPanel({ tenantId }: Props) {
             </div>
             <NmField label="Maximum loan term (months)" hint="Society-wide ceiling. Loan products cannot allow a longer repayment period. Leave blank for no society-wide limit.">
               <NmInput type="number" min={1} step="1" placeholder="e.g. 36" value={ruleForm.maxTermMonths} onChange={(e) => setRuleForm((current) => ({ ...current, maxTermMonths: e.target.value }))} />
+            </NmField>
+            <NmField label="Minimum salary to keep (%)" hint="Affordability benchmark shown to loan reviewers: the member must keep at least this share of salary after loan deductions. Defaults to 33.33% (one third) when blank.">
+              <NmInput type="number" min={0} max={100} step="0.01" placeholder="e.g. 33.33" value={ruleForm.minDisposableIncomePercent} onChange={(e) => setRuleForm((current) => ({ ...current, minDisposableIncomePercent: e.target.value }))} />
+            </NmField>
+            <NmField label="Payslip review" hint="Every loan application requires a payslip. 'Required' sends every application to executives so the payslip is always read; 'Advisory' lets small loans auto-approve with the payslip attached as evidence.">
+              <NmSelect value={ruleForm.payslipReview} onChange={(e) => setRuleForm((current) => ({ ...current, payslipReview: e.target.value as RuleForm["payslipReview"] }))}>
+                <option value="">Advisory (default)</option>
+                <option value="advisory">Advisory — auto-approve still applies</option>
+                <option value="required">Required — every application needs executive review</option>
+              </NmSelect>
             </NmField>
           </div>
 

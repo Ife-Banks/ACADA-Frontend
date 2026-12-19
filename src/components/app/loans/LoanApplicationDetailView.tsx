@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { useLoanApplication } from "@/hooks/useLoans";
 import { ApproveLoanDialog } from "./ApproveLoanDialog";
+import { PayslipButton } from "./PayslipButton";
 import { GuarantorStatusBadge, LoanApplicationStatusBadge } from "./LoanBadges";
 import { ApiError } from "@/lib/api/client";
 import type { LoanApprovalStep, RuleResult } from "@/lib/types";
@@ -316,6 +317,38 @@ export function LoanApplicationDetailView({ applicationId }: { applicationId: st
                   <p className="text-sm font-semibold text-foreground mt-0.5 capitalize">{value}</p>
                 </div>
               ))}
+            </div>
+
+            {/* Payslip — the affordability evidence reviewers must read */}
+            <div className="nm-raised rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-foreground">
+                  Payslip
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  {application.has_payslip
+                    ? "Review the member's latest payslip and check they keep the society's minimum share of salary after loan deductions."
+                    : "No payslip was attached to this application."}
+                  {application.affordability_benchmark && (
+                    <>
+                      {" "}
+                      Society benchmark:{" "}
+                      <span className="font-semibold text-foreground">
+                        member must keep at least{" "}
+                        {Math.round(Number(application.affordability_benchmark) * 100)}
+                        % of salary
+                      </span>
+                      .
+                    </>
+                  )}
+                </p>
+              </div>
+              {application.has_payslip && (
+                <PayslipButton
+                  applicationId={application.id}
+                  benchmark={application.affordability_benchmark}
+                />
+              )}
             </div>
 
             {evaluation ? (

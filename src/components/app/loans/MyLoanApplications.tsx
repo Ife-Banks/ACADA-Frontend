@@ -26,6 +26,7 @@ import { NmErrorBanner } from "@/components/app/shared/NmField";
 import { useLoanApplication, useMyLoanApplications } from "@/hooks/useLoans";
 import { ApiError } from "@/lib/api/client";
 import { LoanApplicationStatusBadge, GuarantorStatusBadge } from "./LoanBadges";
+import { PayslipButton } from "./PayslipButton";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
@@ -102,6 +103,18 @@ function ApplicationDetailDialog({
               </div>
             ))}
           </div>
+
+          {data.has_payslip && (
+            <div className="flex items-center justify-between gap-3 rounded-xl nm-raised px-3 py-2.5">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-foreground">Payslip</p>
+                <p className="text-[10px] text-muted-foreground">
+                  The document you submitted with this application.
+                </p>
+              </div>
+              <PayslipButton applicationId={data.id} />
+            </div>
+          )}
 
           {data.rejection_reason && (
             <div className="rounded-xl p-3 nm-raised border-l-4 border-destructive">

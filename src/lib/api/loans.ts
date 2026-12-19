@@ -2,7 +2,7 @@
  * Loans API — products, applications, eligibility, active loans.
  */
 
-import { api } from "./client";
+import { api, fetchWithAuth, ApiError } from "./client";
 import type {
   LoanProduct,
   LoanApplicationSummary,
@@ -135,8 +135,49 @@ export async function getGuaranteeRequest(id: string) {
   );
 }
 
+/**
+ * Submit a loan application (POST /loans/applications/, multipart).
+ *
+ * The payslip is a required file, so the body is FormData — `fetchWithAuth`
+ * is used instead of `api.post`, which only speaks JSON.
+ */
 export async function submitLoanApplication(payload: LoanApplicationPayload) {
-  return api.post<LoanApplicationDetail>("/loans/applications/", payload);
+  const form = new FormData();
+  form.append("loan_product", payload.loan_product);
+  form.append("amount_requested", payload.amount_requested);
+  form.append("purpose", payload.purpose);
+  form.append("term_months", String(payload.term_months));
+  // DRF parses list fields in multipart bodies as indexed keys (field[0], …).
+  (payload.guarantor_member_ids ?? []).forEach((id, i) => {
+    form.append(`guarantor_member_ids[${i}]`, id);
+  });
+  form.append("payslip", payload.payslip);
+
+  const res = await fetchWithAuth("/loans/applications/", {
+    method: "POST",
+    body: form,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError(res.status, data);
+  }
+  return data as LoanApplicationDetail;
+}
+
+/**
+ * Fetch an application's payslip as a Blob.
+ *
+ * The endpoint requires the access token, so the file cannot be opened with
+ * a plain <a href> — callers turn the Blob into an object URL.
+ */
+export async function getLoanPayslip(applicationId: string): Promise<Blob> {
+  const res = await fetchWithAuth(`/loans/applications/${applicationId}/payslip/`);
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data);
+  }
+  return res.blob();
 }
 
 /**

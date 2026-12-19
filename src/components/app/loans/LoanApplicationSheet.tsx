@@ -16,7 +16,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Landmark, DollarSign, Clock, FileText, Users, Search } from "lucide-react";
+import { Landmark, DollarSign, Clock, FileText, Users, Search, FileUp, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useGuarantorCandidates } from "@/hooks/useMembers";
@@ -35,6 +35,9 @@ import { submitLoanApplication } from "@/lib/api/loans";
 import { ApiError } from "@/lib/api/client";
 
 const STEPS = ["Product & Amount", "Guarantors", "Review"];
+
+const PAYSLIP_ACCEPT = ".pdf,.jpg,.jpeg,.png";
+const PAYSLIP_MAX_MB = 5;
 
 /* ─── Step 0 schema ────────────────────────────────────────────── */
 const step0Schema = z.object({
@@ -70,6 +73,8 @@ export function LoanApplicationSheet({
   const [step, setStep] = useState(0);
   const [guarantorIds, setGuarantorIds] = useState<string[]>([]);
   const [guarantorSearch, setGuarantorSearch] = useState("");
+  const [payslip, setPayslip] = useState<File | null>(null);
+  const [payslipError, setPayslipError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -135,6 +140,8 @@ export function LoanApplicationSheet({
     setStep(0);
     setGuarantorIds([]);
     setGuarantorSearch("");
+    setPayslip(null);
+    setPayslipError(null);
     setServerError(null);
   }, [open, prefillProductId, reset]);
 
@@ -203,14 +210,45 @@ export function LoanApplicationSheet({
     setStep(0);
     setGuarantorIds([]);
     setGuarantorSearch("");
+    setPayslip(null);
+    setPayslipError(null);
     setServerError(null);
     onClose();
   }
 
-  /* Step 0 → 1 gate: run react-hook-form validation */
+  function pickPayslip(file: File | null) {
+    setPayslipError(null);
+    if (!file) {
+      setPayslip(null);
+      return;
+    }
+    const okType =
+      file.type === "application/pdf" ||
+      file.type === "image/jpeg" ||
+      file.type === "image/png";
+    if (!okType) {
+      setPayslip(null);
+      setPayslipError("Upload a PDF or image (JPG/PNG) of your payslip.");
+      return;
+    }
+    if (file.size > PAYSLIP_MAX_MB * 1024 * 1024) {
+      setPayslip(null);
+      setPayslipError(`Payslip must be ${PAYSLIP_MAX_MB} MB or smaller.`);
+      return;
+    }
+    setPayslip(file);
+  }
+
+  /* Step 0 → 1 gate: run react-hook-form validation + payslip check */
   function handleNext() {
     if (step === 0) {
-      handleSubmit(() => setStep(1))();
+      handleSubmit(() => {
+        if (!payslip) {
+          setPayslipError("Attach your latest payslip to continue.");
+          return;
+        }
+        setStep(1);
+      })();
       return;
     }
     if (step === 1) {
@@ -221,6 +259,11 @@ export function LoanApplicationSheet({
 
   /* Final submit */
   function handleFinalSubmit() {
+    if (!payslip) {
+      setPayslipError("Attach your latest payslip to submit.");
+      setStep(0);
+      return;
+    }
     const vals = getValues();
     mutate({
       loan_product: vals.loan_product,
@@ -228,6 +271,7 @@ export function LoanApplicationSheet({
       purpose: vals.purpose,
       term_months: Number(vals.term_months),
       guarantor_member_ids: guarantorIds,
+      payslip,
     });
   }
 
@@ -339,6 +383,57 @@ export function LoanApplicationSheet({
               {...register("purpose")}
             />
           </NmField>
+
+          {/* Payslip — required evidence for the affordability review */}
+          <div>
+            <p className="text-sm font-medium text-foreground mb-1.5">
+              Latest payslip <span className="text-destructive">*</span>
+            </p>
+            <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
+              The society uses your payslip to check you can still meet your
+              other commitments after repayments.
+            </p>
+            <label className="flex items-center gap-3 rounded-xl border-2 border-dashed border-border px-4 py-3.5 cursor-pointer hover:border-brand-primary/50 transition-colors">
+              <input
+                type="file"
+                accept={PAYSLIP_ACCEPT}
+                className="hidden"
+                onChange={(e) => {
+                  pickPayslip(e.target.files?.[0] ?? null);
+                  e.target.value = "";
+                }}
+              />
+              {payslip ? (
+                <>
+                  <FileText className="w-5 h-5 text-brand-primary shrink-0" />
+                  <span className="text-sm font-semibold text-foreground truncate flex-1">
+                    {payslip.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      pickPayslip(null);
+                    }}
+                    className="text-muted-foreground hover:text-foreground"
+                    aria-label="Remove payslip"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <FileUp className="w-5 h-5 text-muted-foreground shrink-0" />
+                  <span className="text-sm text-muted-foreground">
+                    Choose a PDF or image (max {PAYSLIP_MAX_MB} MB)
+                  </span>
+                </>
+              )}
+            </label>
+            {payslipError && (
+              <p className="text-xs text-destructive mt-1.5">{payslipError}</p>
+            )}
+          </div>
         </div>
       )}
 
@@ -464,6 +559,7 @@ export function LoanApplicationSheet({
               { label: "Guarantors", value: guarantorIds.length > 0
                   ? members.filter((m) => m.profile_id && guarantorIds.includes(m.profile_id)).map((m) => m.full_name).join(", ")
                   : "None" },
+              { label: "Payslip", value: payslip?.name ?? "—" },
             ].map(({ label, value }) => (
               <div key={label} className="flex justify-between gap-4">
                 <span className="text-xs text-muted-foreground font-medium shrink-0">{label}</span>

@@ -257,6 +257,11 @@ export interface LoanApplicationDetail {
   submitted_at: string | null;
   guarantors: LoanGuarantor[];
   approval_steps: LoanApprovalStep[];
+  has_payslip: boolean;
+  /** Authenticated endpoint path — fetch with the access token, not a plain link. */
+  payslip_url: string | null;
+  /** Society's minimum retained-salary ratio (e.g. "0.3333" = one third). */
+  affordability_benchmark: string | null;
   created_at: string;
 }
 
@@ -333,4 +338,6 @@ export interface LoanApplicationPayload {
   purpose: string;
   term_months: number;
   guarantor_member_ids?: string[];
+  /** Latest payslip — required; sent as multipart, not JSON. */
+  payslip: File;
 }
