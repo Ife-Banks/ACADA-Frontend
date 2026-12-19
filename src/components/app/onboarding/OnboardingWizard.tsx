@@ -74,9 +74,9 @@ const STATIC_STEPS: Record<string, StepMeta> = {
 /** Per-key copy and the action each wizard step performs. */
 const STEP_META: Record<string, StepMeta & { action?: StepAction }> = {
   rules_configured: {
-    title: "Business rules",
+    title: "Business rules & loan affordability",
     description:
-      "Default penalty and loan rules were seeded for you. Review them — contribution amounts, penalties and loan limits all live here.",
+      "Default penalty and loan rules were seeded for you. Review them — and set your affordability benchmark: the minimum share of salary a member must keep after loan deductions (one third by default), plus whether every application needs an executive to read the payslip before approval.",
     icon: BookOpen,
     action: "link",
   },
@@ -381,7 +381,7 @@ function WizardStepCard({
               href="/admin/settings?tab=rules"
               className="text-xs font-semibold text-brand-primary hover:underline inline-flex items-center gap-1"
             >
-              Review rules <ArrowRight className="w-3 h-3" />
+              Review rules &amp; affordability <ArrowRight className="w-3 h-3" />
             </Link>
           )}
           {step.key === "member_profiles_complete" && (
