@@ -8,6 +8,7 @@ import type {
   ContributionPlan,
   ContributionCycle,
   ContributionEntry,
+  ContributionClaim,
   PenaltyEntry,
   FinancialLedgerEntry,
   MemberBalance,
@@ -133,6 +134,45 @@ export async function getMyBalance() {
 
 export async function getMyContributionSummary() {
   return api.get<MemberContributionSummary>("/contributions/my/summary/");
+}
+
+// ─── Payment claims ───────────────────────────────────────────────────────────
+
+export async function getClaims(
+  params?: PaginationParams & {
+    status?: string;
+    member_profile?: string;
+    cycle?: string;
+  }
+) {
+  return api.get<PaginatedResponse<ContributionClaim>>(
+    "/contributions/claims/",
+    params
+  );
+}
+
+export async function getClaimsPendingCount() {
+  return api.get<{ count: number }>("/contributions/claims/pending-count/");
+}
+
+export async function createClaim(payload: {
+  entry: string;
+  amount: string;
+  reference?: string;
+  note?: string;
+}) {
+  return api.post<ContributionClaim>("/contributions/claims/", payload);
+}
+
+export async function cancelClaim(id: string) {
+  return api.post<ContributionClaim>(`/contributions/claims/${id}/cancel/`);
+}
+
+export async function reviewClaim(
+  id: string,
+  payload: { decision: "confirm" | "reject"; review_note?: string }
+) {
+  return api.post<ContributionClaim>(`/contributions/claims/${id}/review/`, payload);
 }
 
 // ─── Ledger ───────────────────────────────────────────────────────────────────

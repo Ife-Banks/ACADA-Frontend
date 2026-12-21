@@ -72,6 +72,18 @@ export const qk = {
     exitRequests: [ROOT, "contributions", "exit-requests"] as const,
     myExitRequests: [ROOT, "contributions", "exit-requests", "mine"] as const,
     exitEstimate: [ROOT, "contributions", "exit-requests", "estimate"] as const,
+    claims: (
+      page = 1,
+      pageSize = 25,
+      filters?: { status?: string; member_profile?: string; cycle?: string }
+    ) =>
+      [
+        ROOT,
+        "contributions",
+        "claims",
+        { page, pageSize, ...(filters ?? {}) },
+      ] as const,
+    claimsPendingCount: [ROOT, "contributions", "claims", "pending-count"] as const,
   },
 
   loans: {

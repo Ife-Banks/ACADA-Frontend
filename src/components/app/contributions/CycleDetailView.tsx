@@ -18,13 +18,15 @@ import {
   CheckCircle2,
   Hash,
   Inbox,
+  HandCoins,
 } from "lucide-react";
 import {
   useCycle,
   useCycleEntries,
   useCyclePenalties,
+  useClaims,
 } from "@/hooks/useContributions";
-import type { ContributionEntry } from "@/lib/types";
+import type { ContributionEntry, ContributionClaim } from "@/lib/types";
 import {
   Table,
   TableBody,
@@ -43,9 +45,11 @@ import {
   EntryTypeBadge,
   PenaltyStatusBadge,
   PenaltyTypeBadge,
+  ClaimStatusBadge,
 } from "./ContributionBadges";
 import { ConfirmEntryDialog } from "./ConfirmEntryDialog";
 import { ConfirmCycleBulkSheet } from "./ConfirmCycleBulkSheet";
+import { ReviewClaimDialog } from "./ReviewClaimDialog";
 
 const PAGE_SIZE = 25;
 
@@ -99,15 +103,23 @@ export function CycleDetailView({ id }: { id: string }) {
 
   const [tab, setTab] = useState("entries");
   const [entryStatus, setEntryStatus] = useState("all");
+  const [claimStatus, setClaimStatus] = useState("all");
   const [page, setPage] = useState(1);
   const [confirmEntry, setConfirmEntry] = useState<ContributionEntry | null>(null);
+  const [reviewClaim, setReviewClaim] = useState<ContributionClaim | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
 
   const entries = useCycleEntries(id, page, PAGE_SIZE, entryStatus === "all" ? undefined : entryStatus);
   const penalties = useCyclePenalties(id);
+  const claims = useClaims(1, 100, {
+    cycle: id,
+    status: claimStatus === "all" ? undefined : claimStatus,
+  });
 
   const entryRows = entries.data?.results ?? [];
   const penaltyRows = penalties.data ?? [];
+  const claimRows = claims.data?.results ?? [];
+  const claimTotal = claims.data?.count ?? claimRows.length;
   const total = entries.data?.count ?? 0;
   const from = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const to = Math.min(page * PAGE_SIZE, total);
@@ -238,6 +250,14 @@ export function CycleDetailView({ id }: { id: string }) {
             {penaltyRows.length > 0 && (
               <span className="ml-1.5 h-5 min-w-5 px-1.5 rounded-full nm-chip text-[10px] font-bold text-warning flex items-center justify-center">
                 {penaltyRows.length}
+              </span>
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="claims" className="text-sm">
+            Claims
+            {claimTotal > 0 && (
+              <span className="ml-1.5 h-5 min-w-5 px-1.5 rounded-full nm-chip text-[10px] font-bold text-brand-primary flex items-center justify-center">
+                {claimTotal}
               </span>
             )}
           </TabsTrigger>
@@ -466,6 +486,112 @@ export function CycleDetailView({ id }: { id: string }) {
             </div>
           </div>
         </TabsContent>
+
+        {/* ══ Claims ══ */}
+        <TabsContent value="claims" className="mt-4">
+          <div className="nm-raised-lg rounded-3xl overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b border-border">
+              <div className="flex-1">
+                <h2 className="text-sm font-bold text-foreground">Payment claims</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Members report payments here — verify against your records, then confirm or reject.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:w-44">
+                <NmSelect
+                  value={claimStatus}
+                  onChange={(e) => setClaimStatus(e.target.value)}
+                  className="py-2.5"
+                >
+                  <option value="all">All statuses</option>
+                  <option value="submitted">Awaiting review</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="cancelled">Cancelled</option>
+                </NmSelect>
+              </div>
+            </div>
+
+            <div className="px-4 pb-4">
+              {claims.isError && (
+                <div className="pt-4">
+                  <NmErrorBanner message="Could not load payment claims for this cycle." />
+                </div>
+              )}
+
+              {claims.isLoading ? (
+                <div className="flex flex-col gap-3 pt-3">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="h-11 w-full rounded-xl" />
+                  ))}
+                </div>
+              ) : claimRows.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-center py-14 gap-3">
+                  <div className="w-16 h-16 rounded-2xl nm-inset flex items-center justify-center">
+                    <HandCoins className="w-8 h-8 text-muted-foreground/60" />
+                  </div>
+                  <p className="text-sm font-bold text-foreground">
+                    No payment claims for this cycle.
+                  </p>
+                  <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
+                    When members report payments from My Contributions, they will appear here for review.
+                  </p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[24%]">Member</TableHead>
+                      <TableHead className="text-right">Claimed</TableHead>
+                      <TableHead className="text-right">Due</TableHead>
+                      <TableHead>Reference</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {claimRows.map((c) => (
+                      <TableRow key={c.id} className="group">
+                        <TableCell>
+                          <p className="text-sm font-semibold text-foreground truncate">
+                            {c.member_name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {c.cycle_period} · {formatDate(c.created_at)}
+                          </p>
+                        </TableCell>
+                        <TableCell className="text-right text-sm font-semibold text-foreground">
+                          {formatMoney(c.amount)}
+                        </TableCell>
+                        <TableCell className="text-right text-sm text-muted-foreground">
+                          {formatMoney(c.amount_due)}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground max-w-[140px] truncate">
+                          {c.reference || "—"}
+                        </TableCell>
+                        <TableCell>
+                          <ClaimStatusBadge status={c.status} />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {isExecutiveOrAbove && (
+                            <button
+                              type="button"
+                              onClick={() => setReviewClaim(c)}
+                              className="nm-chip inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold text-brand-primary hover:bg-brand-primary/10 px-3 py-1.5 transition-colors"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              {c.status === "submitted" ? "Review" : "View"}
+                            </button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
+          </div>
+        </TabsContent>
       </Tabs>
 
       {/* ── Action surfaces ── */}
@@ -482,6 +608,12 @@ export function CycleDetailView({ id }: { id: string }) {
             onClose={() => setBulkOpen(false)}
             cycleId={id}
             cycleDisplay={cycle.data?.period_display ?? ""}
+          />
+          <ReviewClaimDialog
+            open={!!reviewClaim}
+            onClose={() => setReviewClaim(null)}
+            claim={reviewClaim}
+            cycleId={id}
           />
         </>
       )}

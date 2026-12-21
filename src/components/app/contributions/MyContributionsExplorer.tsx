@@ -8,6 +8,7 @@
  */
 
 import { useMemo, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   PiggyBank,
   CheckCircle2,
@@ -15,8 +16,18 @@ import {
   CalendarDays,
   Wallet,
   Inbox,
+  HandCoins,
 } from "lucide-react";
-import { useMyBalance, useMyContributions, useAllPlans } from "@/hooks/useContributions";
+import { toast } from "sonner";
+import {
+  useMyBalance,
+  useMyContributions,
+  useAllPlans,
+  useMyClaims,
+} from "@/hooks/useContributions";
+import { cancelClaim } from "@/lib/api/contributions";
+import { qk } from "@/lib/query-keys";
+import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import {
   Table,
@@ -28,9 +39,18 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NmSelect, NmErrorBanner } from "@/components/app/shared/NmField";
-import { EntryStatusBadge, EntryTypeBadge } from "./ContributionBadges";
+import {
+  EntryStatusBadge,
+  EntryTypeBadge,
+  ClaimStatusBadge,
+} from "./ContributionBadges";
+import { ReportPaymentDialog } from "./ReportPaymentDialog";
+import type { ContributionEntry, ContributionClaim } from "@/lib/types";
 
 const PAGE_SIZE = 20;
+
+/** Entry statuses a member may still report a payment against. */
+const CLAIMABLE_STATUSES = new Set(["pending", "partial", "missed", "late"]);
 
 /* ─── Helpers ───────────────────────────────────────────────────── */
 
@@ -101,14 +121,41 @@ function NoRows({ message }: { message: string }) {
 export function MyContributionsExplorer() {
   const balance = useMyBalance();
   const plans = useAllPlans();
+  const claims = useMyClaims();
+  const queryClient = useQueryClient();
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
+  const [claimEntry, setClaimEntry] = useState<ContributionEntry | null>(null);
 
   const defaultPlan = (plans.data ?? []).find(
     (p) => p.is_default && p.is_active && !p.effective_to
   );
 
   const list = useMyContributions(page, PAGE_SIZE);
+
+  /** Latest claim per entry (claims arrive newest-first, but be safe). */
+  const claimByEntry = useMemo(() => {
+    const map = new Map<string, ContributionClaim>();
+    for (const c of claims.data?.results ?? []) {
+      const prev = map.get(c.entry);
+      if (!prev || c.created_at > prev.created_at) map.set(c.entry, c);
+    }
+    return map;
+  }, [claims.data]);
+
+  const withdraw = useMutation({
+    mutationFn: (claimId: string) => cancelClaim(claimId),
+    onSuccess: () => {
+      toast.success("Payment claim withdrawn.");
+      queryClient.invalidateQueries({ queryKey: qk.contributions.claims(1, 100) });
+      queryClient.invalidateQueries({ queryKey: qk.contributions.claimsPendingCount });
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiError ? err.messages[0] : "Could not withdraw the claim."
+      );
+    },
+  });
 
   const filtered = useMemo(() => {
     const rows = list.data?.results ?? [];
@@ -252,13 +299,19 @@ export function MyContributionsExplorer() {
                   <TableHead className="text-right">Received</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((e) => (
+                {filtered.map((e) => {
+                  const claim = claimByEntry.get(e.id);
+                  const claimable =
+                    CLAIMABLE_STATUSES.has(e.status) &&
+                    claim?.status !== "submitted";
+                  return (
                   <TableRow key={e.id} className="group">
                     <TableCell className="text-sm font-semibold text-foreground">
-                      {e.cycle}
+                      {e.cycle_display ?? e.cycle}
                     </TableCell>
                     <TableCell>
                       <EntryTypeBadge type={e.entry_type} />
@@ -270,13 +323,42 @@ export function MyContributionsExplorer() {
                       {formatMoney(e.amount_received)}
                     </TableCell>
                     <TableCell>
-                      <EntryStatusBadge status={e.status} />
+                      <div className="flex flex-col items-start gap-1">
+                        <EntryStatusBadge status={e.status} />
+                        {claim && claim.status !== "cancelled" && (
+                          <ClaimStatusBadge status={claim.status} />
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {formatDate(e.created_at)}
                     </TableCell>
+                    <TableCell className="text-right">
+                      {claim?.status === "submitted" ? (
+                        <button
+                          type="button"
+                          disabled={withdraw.isPending}
+                          onClick={() => withdraw.mutate(claim.id)}
+                          className="nm-chip inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-destructive px-3 py-1.5 transition-colors disabled:opacity-50"
+                        >
+                          Withdraw
+                        </button>
+                      ) : claimable ? (
+                        <button
+                          type="button"
+                          onClick={() => setClaimEntry(e)}
+                          className="nm-chip inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold text-brand-primary hover:bg-brand-primary/10 px-3 py-1.5 transition-colors"
+                        >
+                          <HandCoins className="w-3.5 h-3.5" />
+                          Report payment
+                        </button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
           )}
@@ -313,6 +395,12 @@ export function MyContributionsExplorer() {
           </div>
         )}
       </div>
+
+      <ReportPaymentDialog
+        open={!!claimEntry}
+        onClose={() => setClaimEntry(null)}
+        entry={claimEntry}
+      />
     </div>
   );
 }

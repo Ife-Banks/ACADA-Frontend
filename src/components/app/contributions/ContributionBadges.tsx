@@ -11,6 +11,7 @@ import type {
   EntryStatus,
   PenaltyStatus,
   LedgerEventType,
+  ClaimStatus,
 } from "@/lib/types";
 
 /* ─── Cycle status ──────────────────────────────────────────────────────────── */
@@ -104,6 +105,43 @@ export function EntryTypeBadge({ type }: { type: string }) {
       )}
     >
       {type}
+    </span>
+  );
+}
+
+/* ─── Claim status ──────────────────────────────────────────────────────────── */
+
+const CLAIM_STYLES: Record<ClaimStatus, string> = {
+  submitted: "bg-warning/10 text-warning",
+  confirmed: "bg-success/10 text-success",
+  rejected:  "bg-destructive/10 text-destructive",
+  cancelled: "bg-muted text-muted-foreground",
+};
+
+const CLAIM_LABEL: Record<ClaimStatus, string> = {
+  submitted: "Awaiting review",
+  confirmed: "Confirmed",
+  rejected:  "Rejected",
+  cancelled: "Cancelled",
+};
+
+export function ClaimStatusBadge({
+  status,
+  className,
+}: {
+  status: string;
+  className?: string;
+}) {
+  const key = (Object.keys(CLAIM_LABEL).includes(status) ? status : "submitted") as ClaimStatus;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center h-5 px-2 rounded-full text-xs font-semibold whitespace-nowrap",
+        CLAIM_STYLES[key],
+        className
+      )}
+    >
+      {CLAIM_LABEL[key]}
     </span>
   );
 }

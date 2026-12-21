@@ -7,6 +7,7 @@ import { LogOut, Menu, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { AppHomeLink } from "./AppHomeLink";
+import { ProductMark } from "./ProductBrand";
 
 interface PortalNavItem {
   label: string;
@@ -23,7 +24,7 @@ export function PortalMobileNav({ items, subtitle }: { items: PortalNavItem[]; s
     <header className="portal-mobile-header">
       <div className="portal-mobile-topline">
         <AppHomeLink className="portal-mobile-brand">
-          <span className="portal-brand-mark">C</span>
+          <span className="portal-brand-mark"><ProductMark size={35} /></span>
           <span><strong>CoopLedger</strong><small>{subtitle}</small></span>
         </AppHomeLink>
         <button

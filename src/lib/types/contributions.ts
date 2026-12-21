@@ -67,6 +67,8 @@ export interface ContributionCycle {
 export interface ContributionEntry {
   id: string;
   cycle: string;
+  /** Human-readable cycle label (e.g. "January 2027"). */
+  cycle_display?: string;
   member_profile: string;
   member_name: string;
   member_email: string;
@@ -84,6 +86,30 @@ export interface ContributionEntry {
   /** Display name of the officer who confirmed the entry (null if unknown). */
   confirmed_by_name: string | null;
   confirmed_at: string | null;
+  created_at: string;
+}
+
+export type ClaimStatus = "submitted" | "confirmed" | "rejected" | "cancelled";
+
+/** A member's self-reported contribution payment awaiting officer review. */
+export interface ContributionClaim {
+  id: string;
+  entry: string;
+  cycle_id: string;
+  cycle_period: string;
+  entry_status: EntryStatus;
+  member_profile: string;
+  member_name: string;
+  member_email: string;
+  amount: string;
+  amount_due: string;
+  reference: string;
+  note: string;
+  status: ClaimStatus;
+  reviewed_by: string | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  review_note: string;
   created_at: string;
 }
 

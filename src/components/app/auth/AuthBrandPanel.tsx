@@ -1,5 +1,6 @@
 import { ArrowDownToLine, CircleDollarSign, FileSpreadsheet, PiggyBank } from "lucide-react";
 import { AppHomeLink } from "@/components/layouts/AppHomeLink";
+import { ProductMark } from "@/components/layouts/ProductBrand";
 
 const BENEFITS = [
   {
@@ -27,7 +28,7 @@ export function AuthBrandPanel() {
       <div className="auth-brand-grid" aria-hidden="true" />
 
       <AppHomeLink className="auth-brand-lockup" ariaLabel="CoopLedger home">
-        <span className="auth-brand-mark">C</span>
+        <span className="auth-brand-mark"><ProductMark size={36} /></span>
         <span>CoopLedger <small>COOPERATIVE</small></span>
       </AppHomeLink>
 

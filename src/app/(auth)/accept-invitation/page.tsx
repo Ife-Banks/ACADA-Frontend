@@ -3,6 +3,7 @@ import { AppHomeLink } from "@/components/layouts/AppHomeLink";
 import { Suspense } from "react";
 import { AcceptInvitationForm } from "@/components/app/auth/AcceptInvitationForm";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ProductLogo } from "@/components/layouts/ProductBrand";
 
 export const metadata: Metadata = { title: "Accept Invitation" };
 
@@ -10,8 +11,7 @@ export default function AcceptInvitationPage() {
   return (
     <div className="auth-login-page">
       <AppHomeLink className="auth-mobile-brand" ariaLabel="CoopLedger home">
-        <span className="auth-brand-mark">C</span>
-        <span>CoopLedger <small>COOPERATIVE</small></span>
+        <ProductLogo className="auth-product-logo" />
       </AppHomeLink>
 
       <h1 className="sr-only">Set your account password</h1>

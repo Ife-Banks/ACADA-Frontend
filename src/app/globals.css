@@ -499,7 +499,7 @@ body {
   .portal-mobile-header { position: relative; display: block; border-bottom: 1px solid var(--portal-line); background: rgba(255,254,250,.96); padding: .7rem 1rem; }
   .portal-mobile-topline { display: flex; align-items: center; justify-content: space-between; }
   .portal-mobile-brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--portal-ink); text-decoration: none; }
-  .portal-brand-mark { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .75rem; background: var(--portal-green); color: #fffefa; font-size: .95rem; font-weight: 800; }
+  .portal-brand-mark { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; overflow: hidden; border: 1px solid rgba(255,255,255,.22); border-radius: .75rem; background: #fffefa; }
   .portal-mobile-brand > span:last-child { display: grid; gap: .08rem; }
   .portal-mobile-brand strong { font-size: .9rem; letter-spacing: -.02em; }
   .portal-mobile-brand small { color: var(--portal-muted); font-size: .57rem; font-weight: 700; letter-spacing: .12em; }
@@ -1045,7 +1045,8 @@ body {
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 0.85rem;
-  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  background: #fffefa;
   color: #fffefa;
   font-size: 1rem;
   font-weight: 800;
@@ -1419,6 +1420,9 @@ html:has(.landing-shell) {
   height: 2.4rem;
   font-size: 1rem;
 }
+
+.landing-product-logo { display: block; width: 10.75rem; height: auto; }
+.landing-product-logo.is-footer { width: 9rem; }
 
 .landing-mini-mark {
   width: 2rem;
@@ -2881,7 +2885,8 @@ html:has(.landing-shell) {
   place-items: center;
   border: 1px solid rgba(255, 254, 250, 0.3);
   border-radius: 0.85rem;
-  background: rgba(255, 254, 250, 0.12);
+  overflow: hidden;
+  background: #fffefa;
   color: #fffefa;
   font-size: 1.1rem;
   font-weight: 800;
@@ -3013,6 +3018,8 @@ html:has(.landing-shell) {
 
 .auth-mobile-brand small { color: var(--landing-muted); }
 .auth-mobile-brand .auth-brand-mark { background: var(--landing-green-dark); }
+.auth-product-logo { display: block; width: 11rem; height: auto; }
+.sidebar-brand-mark { display: grid; width: 2rem; height: 2rem; place-items: center; overflow: hidden; border: 1px solid rgba(255,255,255,.28); border-radius: .6rem; background: #fffefa; }
 
 .auth-card {
   border: 1px solid rgba(224, 231, 222, 0.95);

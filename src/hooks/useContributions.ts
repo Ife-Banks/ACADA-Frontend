@@ -20,6 +20,8 @@ import {
   getCycleEntries,
   getCyclePenalties,
   getMyContributions,
+  getClaims,
+  getClaimsPendingCount,
   getMyBalance,
   getMyContributionSummary,
   getLedger,
@@ -136,6 +138,48 @@ export function useMyContributionSummary() {
   return useQuery({
     queryKey: qk.contributions.summary,
     queryFn: getMyContributionSummary,
+    staleTime: THIRTY_SEC,
+    refetchOnWindowFocus: true,
+  });
+}
+
+// ─── Payment claims ───────────────────────────────────────────────────────────
+
+export function useClaims(
+  page = 1,
+  pageSize = 25,
+  filters?: { status?: string; member_profile?: string; cycle?: string }
+) {
+  return useQuery({
+    queryKey: qk.contributions.claims(page, pageSize, filters),
+    queryFn: () =>
+      getClaims({
+        page,
+        page_size: pageSize,
+        status: filters?.status ?? undefined,
+        member_profile: filters?.member_profile ?? undefined,
+        cycle: filters?.cycle ?? undefined,
+      }),
+    placeholderData: (prev) => prev,
+    staleTime: THIRTY_SEC,
+    refetchOnWindowFocus: true,
+  });
+}
+
+/** All of the member's own claims (large page) for per-entry status mapping. */
+export function useMyClaims(pageSize = 100) {
+  return useQuery({
+    queryKey: qk.contributions.claims(1, pageSize),
+    queryFn: () => getClaims({ page: 1, page_size: pageSize }),
+    staleTime: THIRTY_SEC,
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function useClaimsPendingCount() {
+  return useQuery({
+    queryKey: qk.contributions.claimsPendingCount,
+    queryFn: getClaimsPendingCount,
     staleTime: THIRTY_SEC,
     refetchOnWindowFocus: true,
   });
