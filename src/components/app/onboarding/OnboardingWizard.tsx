@@ -33,6 +33,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useAllMembers } from "@/hooks/useMembers";
 import {
   useSnoozeTenantOnboarding,
   useTenantOnboarding,
@@ -118,7 +119,7 @@ const STEP_META: Record<string, StepMeta & { action?: StepAction }> = {
   member_profiles_complete: {
     title: "Member payroll data",
     description:
-      "Deduction schedules need each member's payroll number. Check how many profiles are complete.",
+      "Add a payroll number to each active member profile so deduction schedules can identify them. Choose a member below to open their payroll details directly.",
     icon: FileSpreadsheet,
     action: "link",
   },
@@ -144,7 +145,7 @@ export function OnboardingWizard() {
 
   function refreshOnboarding() {
     queryClient.invalidateQueries({
-      queryKey: [...qk.tenants.detail(tenantId), "onboarding"],
+      queryKey: qk.tenants.onboarding(tenantId),
     });
   }
 
@@ -385,12 +386,7 @@ function WizardStepCard({
             </Link>
           )}
           {step.key === "member_profiles_complete" && (
-            <Link
-              href="/admin/members"
-              className="text-xs font-semibold text-brand-primary hover:underline inline-flex items-center gap-1"
-            >
-              Open members <ArrowRight className="w-3 h-3" />
-            </Link>
+            <MemberPayrollSetupAction step={step} />
           )}
           {(step.key === "members_imported" || step.key === "executives_invited") && (
             <Link
@@ -402,6 +398,71 @@ function WizardStepCard({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function MemberPayrollSetupAction({ step }: { step: TenantOnboardingStep }) {
+  const members = useAllMembers();
+  const payrollMembers = (members.data ?? []).filter(
+    (member) =>
+      member.membership_status === "active" &&
+      member.role.code !== "SOCIETY_ADMIN" &&
+      !member.profile?.payroll_no?.trim()
+  );
+
+  if (members.isLoading) {
+    return <p className="onboarding-payroll-summary">Checking member payroll profiles…</p>;
+  }
+
+  if (members.isError) {
+    return (
+      <div className="onboarding-payroll-action">
+        <p>Could not load member profiles. Open the members list and try again.</p>
+        <Link href="/admin/members" className="onboarding-payroll-link">
+          Open members <ArrowRight aria-hidden="true" />
+        </Link>
+      </div>
+    );
+  }
+
+  if (payrollMembers.length === 0) {
+    return (
+      <div className="onboarding-payroll-action">
+        <p>
+          {step.done
+            ? "Every active member has a payroll number. You can review or update any profile."
+            : "No active non-admin members are available yet. Add or approve members first."}
+        </p>
+        <Link href="/admin/members" className="onboarding-payroll-link">
+          {step.done ? "Review members" : "Open members"}
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="onboarding-payroll-action">
+      <p>
+        <strong>{payrollMembers.length}</strong>{" "}
+        {payrollMembers.length === 1 ? "active member needs" : "active members need"} a payroll number.
+      </p>
+      <ul className="onboarding-payroll-list" aria-label="Members missing payroll numbers">
+        {payrollMembers.map((member) => (
+          <li key={member.id}>
+            <Link href={`/admin/members/${member.id}?edit=payroll`}>
+              <span className="onboarding-payroll-member-copy">
+                <strong>{member.user.full_name}</strong>
+                <small>{member.user.email}</small>
+              </span>
+              <span className="onboarding-payroll-edit">
+                Add payroll number <ArrowRight aria-hidden="true" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

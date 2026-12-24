@@ -36,6 +36,7 @@ import { updateMemberProfile } from "@/lib/api/members";
 import { ApiError } from "@/lib/api/client";
 import { qk } from "@/lib/query-keys";
 import type { MemberProfile } from "@/lib/types";
+import { useAuth } from "@/hooks/useAuth";
 
 /* ─── Schema ───────────────────────────────────────────────────── */
 
@@ -99,6 +100,7 @@ export function EditMemberProfileSheet({
 }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const { tenant } = useAuth();
 
   const {
     register,
@@ -120,6 +122,9 @@ export function EditMemberProfileSheet({
     onSuccess: () => {
       toast.success(`${memberName}'s profile updated.`);
       queryClient.invalidateQueries({ queryKey: qk.members.root });
+      if (tenant?.id) {
+        queryClient.invalidateQueries({ queryKey: qk.tenants.onboarding(tenant.id) });
+      }
       handleClose();
     },
     onError: (err) => {

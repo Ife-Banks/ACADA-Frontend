@@ -71,10 +71,12 @@ export function useTenantRules(id: string) {
 
 export function useTenantOnboarding(id: string) {
   return useQuery({
-    queryKey: [...qk.tenants.detail(id), "onboarding"],
+    queryKey: qk.tenants.onboarding(id),
     queryFn: () => getTenantOnboarding(id),
     enabled: !!id,
     staleTime: 30_000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -85,7 +87,7 @@ export function useSnoozeTenantOnboarding(id: string) {
     mutationFn: () => snoozeTenantOnboarding(id),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [...qk.tenants.detail(id), "onboarding"],
+        queryKey: qk.tenants.onboarding(id),
       });
     },
   });

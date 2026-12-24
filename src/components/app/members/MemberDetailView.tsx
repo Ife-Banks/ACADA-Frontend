@@ -118,13 +118,19 @@ function Card({
 
 /* ─── Main component ────────────────────────────────────────────── */
 
-export function MemberDetailView({ memberId }: { memberId: string }) {
+export function MemberDetailView({
+  memberId,
+  initialEditProfile = false,
+}: {
+  memberId: string;
+  initialEditProfile?: boolean;
+}) {
   const { hasRole } = useAuth();
   const canManage = hasRole("SOCIETY_ADMIN");
 
   const [roleMember, setRoleMember] = useState<Member | null>(null);
   const [statusMember, setStatusMember] = useState<Member | null>(null);
-  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(initialEditProfile);
 
   const member = useMember(memberId);
   const profile = useMemberProfile(memberId);

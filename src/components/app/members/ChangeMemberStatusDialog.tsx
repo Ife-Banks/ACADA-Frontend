@@ -21,6 +21,8 @@ import {
   PlayCircle,
   Trash2,
   AlertTriangle,
+  Check,
+  UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { NmDialog } from "@/components/app/shared/NmDialog";
@@ -30,6 +32,7 @@ import { qk } from "@/lib/query-keys";
 import type { Member, MembershipStatus } from "@/lib/types";
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 
 /* ─── Available actions per current status ─────────────────────── */
 
@@ -86,24 +89,6 @@ function getAvailableActions(current: MembershipStatus): StatusAction[] {
   return actions;
 }
 
-const VARIANT_STYLES = {
-  primary: {
-    active:   "nm-pressed border border-success/30 text-success bg-success/5",
-    inactive: "nm-raised text-muted-foreground hover:text-success",
-    border:   "var(--success)",
-  },
-  warning: {
-    active:   "nm-pressed border border-warning/30 text-warning bg-warning/5",
-    inactive: "nm-raised text-muted-foreground hover:text-warning",
-    border:   "var(--warning)",
-  },
-  danger: {
-    active:   "nm-pressed border border-destructive/30 text-destructive bg-destructive/5",
-    inactive: "nm-raised text-muted-foreground hover:text-destructive",
-    border:   "var(--destructive)",
-  },
-};
-
 /* ─── Component ─────────────────────────────────────────────────── */
 
 interface Props {
@@ -117,6 +102,7 @@ export function ChangeMemberStatusDialog({ open, onClose, member }: Props) {
   const [reason, setReason] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const { tenant } = useAuth();
 
   const currentStatus = member?.membership_status ?? "active";
   const availableActions = getAvailableActions(currentStatus);
@@ -134,6 +120,9 @@ export function ChangeMemberStatusDialog({ open, onClose, member }: Props) {
         { duration: 4000 }
       );
       queryClient.invalidateQueries({ queryKey: qk.members.root });
+      if (tenant?.id) {
+        queryClient.invalidateQueries({ queryKey: qk.tenants.onboarding(tenant.id) });
+      }
       handleClose();
     },
     onError: (err) => {
@@ -142,6 +131,7 @@ export function ChangeMemberStatusDialog({ open, onClose, member }: Props) {
           ? err.messages[0]
           : "Status update failed. Please try again."
       );
+      toast.error("Could not update this member's status.");
     },
   });
 
@@ -168,62 +158,62 @@ export function ChangeMemberStatusDialog({ open, onClose, member }: Props) {
       description={`Update the membership status for ${member.user.full_name}.`}
       confirmLabel={selectedAction?.label ?? "Choose an action"}
       onConfirm={handleConfirm}
+      confirmDisabled={!selectedAction || (selectedAction.requiresReason && !reason.trim())}
       loading={isPending}
       variant={selectedAction?.variant === "danger" ? "danger" : "primary"}
       hideFooter={false}
     >
-      <div className="flex flex-col gap-4">
+      <div className="member-change-dialog">
         {/* Current status */}
-        <div className="nm-inset rounded-xl px-4 py-3 grid grid-cols-2 gap-2">
-          <div>
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
-              Member
-            </p>
-            <p className="text-xs font-bold text-foreground">
-              {member.user.full_name}
-            </p>
+        <div className="member-change-current">
+          <span className="member-change-current-icon"><UserRound aria-hidden="true" /></span>
+          <div className="member-change-member-summary">
+            <p>{member.user.full_name}</p>
+            <span>{member.user.email}</span>
           </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
-              Current status
-            </p>
-            <p className="text-xs font-bold text-foreground capitalize">
-              {currentStatus}
-            </p>
-          </div>
+          <span className={cn("member-change-status-pill", `is-${currentStatus}`)}>{currentStatus}</span>
         </div>
 
         {/* Action selector */}
-        <div className="flex flex-col gap-2">
+        <div className="member-change-options" role="radiogroup" aria-label="Choose a membership status">
           {availableActions.map((action) => {
             const isActive = selectedAction?.targetStatus === action.targetStatus;
-            const styles = VARIANT_STYLES[action.variant];
             const Icon = action.icon;
 
             return (
               <button
                 key={action.targetStatus}
                 type="button"
+                role="radio"
+                aria-checked={isActive}
                 onClick={() => {
                   setSelectedAction(action);
                   setReason("");
                   setServerError(null);
                 }}
                 className={cn(
-                  "flex items-start gap-3 p-4 rounded-xl text-left w-full transition-all duration-200",
-                  isActive ? styles.active : styles.inactive
+                  "member-change-option member-change-option-status",
+                  `is-${action.variant}`,
+                  isActive && "is-selected"
                 )}
               >
-                <Icon className="w-4 h-4 shrink-0 mt-0.5" />
+                <span className="member-change-radio" aria-hidden="true">
+                  {isActive ? <Check className="w-3 h-3" /> : <Icon className="w-4 h-4" />}
+                </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold">{action.label}</p>
-                  <p className="text-xs mt-0.5 leading-relaxed opacity-80">
+                  <p className="member-change-option-label">{action.label}</p>
+                  <p className="member-change-option-copy">
                     {action.description}
                   </p>
                 </div>
               </button>
             );
           })}
+          {availableActions.length === 0 && (
+            <p className="member-change-empty">
+              This membership has been removed. There are no further status actions available.
+            </p>
+          )}
         </div>
 
         {/* Reason field — shown when selected action requires one */}

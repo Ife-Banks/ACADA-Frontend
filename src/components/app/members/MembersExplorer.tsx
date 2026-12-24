@@ -572,7 +572,7 @@ function MemberActions({
       >
         <MoreHorizontal className="w-4 h-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="member-actions-menu w-56 rounded-xl border border-border bg-card p-1.5 shadow-xl">
         <DropdownMenuItem render={<Link href={`/admin/members/${member.id}`} />}>
           <ExternalLink className="size-4" />
           View profile

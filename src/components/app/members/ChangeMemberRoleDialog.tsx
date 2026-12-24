@@ -14,7 +14,7 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmErrorBanner } from "@/components/app/shared/NmField";
@@ -23,6 +23,7 @@ import { qk } from "@/lib/query-keys";
 import type { Member, UserRole } from "@/lib/types";
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 
 /* ─── Role definitions ─────────────────────────────────────────── */
 
@@ -64,10 +65,11 @@ interface Props {
 }
 
 export function ChangeMemberRoleDialog({ open, onClose, member }: Props) {
-  const currentRole = member?.role.code as UserRole | undefined;
-  const [selected, setSelected] = useState<UserRole | null>(null);
+  const currentRole = member?.role.code as Exclude<UserRole, "SUPER_ADMIN"> | undefined;
+  const [selected, setSelected] = useState<Exclude<UserRole, "SUPER_ADMIN"> | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const { tenant } = useAuth();
 
   const effectiveSelected = selected ?? currentRole ?? null;
 
@@ -78,6 +80,9 @@ export function ChangeMemberRoleDialog({ open, onClose, member }: Props) {
         ROLES.find((r) => r.code === effectiveSelected)?.name ?? effectiveSelected;
       toast.success(`${member!.user.full_name}'s role updated to ${roleName}.`);
       queryClient.invalidateQueries({ queryKey: qk.members.root });
+      if (tenant?.id) {
+        queryClient.invalidateQueries({ queryKey: qk.tenants.onboarding(tenant.id) });
+      }
       handleClose();
     },
     onError: (err) => {
@@ -86,6 +91,7 @@ export function ChangeMemberRoleDialog({ open, onClose, member }: Props) {
           ? err.messages[0]
           : "Role update failed. Please try again."
       );
+      toast.error("Could not update this member's role.");
     },
   });
 
@@ -107,24 +113,24 @@ export function ChangeMemberRoleDialog({ open, onClose, member }: Props) {
       description={`Update the role for ${member.user.full_name}.`}
       confirmLabel="Save changes"
       onConfirm={() => mutate()}
+      confirmDisabled={!hasChanged}
       loading={isPending}
       variant="primary"
       hideFooter={false}
     >
-      <div className="flex flex-col gap-4">
+      <div className="member-change-dialog">
         {/* Current role indicator */}
-        <div className="nm-inset rounded-xl px-4 py-3 flex items-center gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-brand-primary shrink-0" />
-          <p className="text-xs text-muted-foreground">
-            Current role:{" "}
-            <span className="font-semibold text-foreground">
-              {ROLES.find((r) => r.code === currentRole)?.name ?? currentRole}
-            </span>
-          </p>
+        <div className="member-change-current">
+          <span className="member-change-current-icon"><UserRound aria-hidden="true" /></span>
+          <div>
+            <p>Current access</p>
+            <strong>{ROLES.find((r) => r.code === currentRole)?.name ?? currentRole}</strong>
+          </div>
+          <ShieldCheck aria-hidden="true" className="member-change-current-shield" />
         </div>
 
         {/* Role selector */}
-        <div className="flex flex-col gap-2">
+        <div className="member-change-options" role="radiogroup" aria-label="Choose a member role">
           {ROLES.map((role) => {
             const isActive = effectiveSelected === role.code;
             const isCurrent = currentRole === role.code;
@@ -134,29 +140,20 @@ export function ChangeMemberRoleDialog({ open, onClose, member }: Props) {
                 key={role.code}
                 type="button"
                 onClick={() => setSelected(role.code)}
+                role="radio"
+                aria-checked={isActive}
                 className={cn(
-                  "flex items-start gap-3 p-4 rounded-xl text-left transition-all duration-200",
-                  isActive
-                    ? "nm-pressed border border-brand-primary/30"
-                    : "nm-raised hover:border-brand-primary/20 border border-transparent"
+                  "member-change-option",
+                  isActive && "is-selected"
                 )}
               >
                 {/* Selection indicator */}
-                <div
-                  className={cn(
-                    "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all duration-200",
-                    isActive
-                      ? "bg-brand-primary border-brand-primary"
-                      : "border-border"
-                  )}
-                >
-                  {isActive && (
-                    <CheckCircle2 className="w-3 h-3 text-white" />
-                  )}
-                </div>
+                <span className="member-change-radio" aria-hidden="true">
+                  {isActive && <Check className="w-3 h-3" />}
+                </span>
 
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="member-change-option-heading">
                     <p
                       className={cn(
                         "text-sm font-semibold transition-colors",
@@ -166,12 +163,12 @@ export function ChangeMemberRoleDialog({ open, onClose, member }: Props) {
                       {role.name}
                     </p>
                     {isCurrent && (
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground px-1.5 py-0.5 rounded-full nm-inset">
+                      <span className="member-change-current-tag">
                         current
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  <p className="member-change-option-copy">
                     {role.description}
                   </p>
                 </div>
@@ -182,10 +179,7 @@ export function ChangeMemberRoleDialog({ open, onClose, member }: Props) {
 
         {/* Change warning */}
         {hasChanged && effectiveSelected === "SOCIETY_ADMIN" && (
-          <div
-            className="nm-raised rounded-xl p-3.5 flex items-start gap-2.5"
-            style={{ borderLeft: "3px solid var(--warning)" }}
-          >
+          <div className="member-change-warning">
             <span className="text-warning text-sm shrink-0">⚠</span>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Granting{" "}

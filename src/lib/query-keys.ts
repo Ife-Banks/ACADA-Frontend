@@ -130,5 +130,6 @@ export const qk = {
     detail: (id: string) => [ROOT, "tenants", "detail", id] as const,
     settings: (id: string) => [ROOT, "tenants", "detail", id, "settings"] as const,
     rules: (id: string) => [ROOT, "tenants", "detail", id, "rules"] as const,
+    onboarding: (id: string) => [ROOT, "tenants", "detail", id, "onboarding"] as const,
   },
 } as const;
