@@ -19,6 +19,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const skipFreshLoginReconcile = useRef<string | null>(null);
 
   /**
    * On mount, rehydrate session from cookies.
@@ -97,6 +99,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         expires: 7,
       });
 
+      // The login response already contains the selected tenant and role.
+      // Avoid an immediate duplicate /auth/me request while the destination
+      // portal is loading. Reconciliation still runs after a page reload.
+      skipFreshLoginReconcile.current = data.access;
       setSession(newSession);
 
       // Redirect to the correct portal for this role. A session with no
@@ -145,6 +151,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   useEffect(() => {
     if (!session?.access) return;
+    if (skipFreshLoginReconcile.current === session.access) {
+      skipFreshLoginReconcile.current = null;
+      return;
+    }
     let cancelled = false;
 
     const reconcile = async () => {

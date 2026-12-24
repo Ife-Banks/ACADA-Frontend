@@ -146,7 +146,12 @@ export function AddMemberSheet({ open, onClose }: Props) {
               </NmField>
             </div>
 
-            <NmField label="Email address" error={errors.email?.message} required>
+            <NmField
+              label="Email address"
+              error={errors.email?.message}
+              required
+              hint="An email may belong to several societies. The member will choose this society with its code when signing in."
+            >
               <NmInput
                 icon={Mail}
                 type="email"

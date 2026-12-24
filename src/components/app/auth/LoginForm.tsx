@@ -3,8 +3,9 @@
 /**
  * LoginForm — sign-in form using the shared auth field and surface components.
  *
- * Fields: email, password (show/hide), tenant_code (optional — platform
- * admins leave it blank). Built from the shared auth kit so it stays
+ * Fields: email, password (show/hide), and society code (required for
+ * cooperative accounts). Platform admins can explicitly choose their
+ * platform sign-in mode. Built from the shared auth kit so it stays
  * visually identical to ChangePasswordForm.
  *
  * Calls POST /api/v1/auth/login/ via the auth context, which redirects to
@@ -12,7 +13,7 @@
  */
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Building2, Mail, ArrowRight, Loader2, LifeBuoy } from "lucide-react";
@@ -28,7 +29,16 @@ import { PasswordInput } from "./PasswordInput";
 const schema = z.object({
   email: z.string().min(1, "Email is required").email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),
-  tenant_code: z.string().trim().toLowerCase().optional(),
+  tenant_code: z.string().trim().toLowerCase(),
+  platform_admin: z.boolean(),
+}).superRefine((values, ctx) => {
+  if (!values.platform_admin && !values.tenant_code) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["tenant_code"],
+      message: "Society code is required. Enter the short code provided by your cooperative.",
+    });
+  }
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -57,9 +67,14 @@ export function LoginForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { tenant_code: "", platform_admin: false },
+  });
+  const platformAdmin = useWatch({ control, name: "platform_admin" });
 
   async function onSubmit(values: FormValues) {
     setServerError(null);
@@ -67,7 +82,7 @@ export function LoginForm() {
       await login({
         email: values.email,
         password: values.password,
-        tenant_code: values.tenant_code || undefined,
+        tenant_code: values.platform_admin ? undefined : values.tenant_code,
       });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -114,7 +129,10 @@ export function LoginForm() {
         <AuthField
           label="Society code"
           error={errors.tenant_code?.message}
-          hint="Your cooperative's short code, e.g. acada. Leave blank if you're a platform admin."
+          required={!platformAdmin}
+          hint={platformAdmin
+            ? "Platform administrators sign in without a society code."
+            : "Required. Your cooperative's short code, e.g. acada."}
         >
           <NmInput
             icon={Building2}
@@ -126,6 +144,15 @@ export function LoginForm() {
             {...register("tenant_code")}
           />
         </AuthField>
+
+        <label className="flex items-start gap-2.5 text-sm text-muted-foreground">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 accent-brand-primary"
+            {...register("platform_admin")}
+          />
+          <span>I&apos;m a platform administrator</span>
+        </label>
 
         {/* Divider */}
         <div className="auth-divider" aria-hidden="true" />
