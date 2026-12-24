@@ -288,7 +288,7 @@ export function MyContributionsExplorer() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <NoRows message={status === "all" ? "No contributions yet." : "No entries match this status."} />
+            <NoRows message={status === "all" ? "No contribution entries yet. Your society administrator needs to create a contribution cycle before you can report a payment." : "No entries match this status."} />
           ) : (
             <Table>
               <TableHeader>

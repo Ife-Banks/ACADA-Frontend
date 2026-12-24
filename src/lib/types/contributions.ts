@@ -104,6 +104,7 @@ export interface ContributionClaim {
   amount: string;
   amount_due: string;
   reference: string;
+  receipt_name: string | null;
   note: string;
   status: ClaimStatus;
   reviewed_by: string | null;

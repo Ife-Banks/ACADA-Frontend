@@ -15,7 +15,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { DollarSign, Hash } from "lucide-react";
+import { DollarSign, FileText, Hash, UploadCloud, X } from "lucide-react";
 import { toast } from "@/lib/action-feedback";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import {
@@ -48,6 +48,8 @@ interface Props {
 
 export function ReportPaymentDialog({ open, onClose, entry }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<File | null>(null);
+  const [evidenceError, setEvidenceError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const {
@@ -71,6 +73,7 @@ export function ReportPaymentDialog({ open, onClose, entry }: Props) {
         amount: values.amount,
         reference: values.reference || undefined,
         note: values.note || undefined,
+        receipt,
       }),
     onSuccess: () => {
       toast.success("Payment reported — an officer will review it shortly.");
@@ -88,6 +91,8 @@ export function ReportPaymentDialog({ open, onClose, entry }: Props) {
 
   function handleClose() {
     reset();
+    setReceipt(null);
+    setEvidenceError(null);
     setServerError(null);
     onClose();
   }
@@ -105,7 +110,14 @@ export function ReportPaymentDialog({ open, onClose, entry }: Props) {
       hideFooter
     >
       <form
-        onSubmit={handleSubmit((v) => mutate(v))}
+        onSubmit={handleSubmit((values) => {
+          if (!values.reference?.trim() && !receipt) {
+            setEvidenceError("Add a payment reference or upload a receipt to support your report.");
+            return;
+          }
+          setEvidenceError(null);
+          mutate(values);
+        })}
         className="flex flex-col gap-4"
         noValidate
       >
@@ -148,7 +160,7 @@ export function ReportPaymentDialog({ open, onClose, entry }: Props) {
         <NmField
           label="Transfer / payment reference"
           error={errors.reference?.message}
-          hint="Optional — e.g. bank transfer reference or teller number. Helps the treasurer verify."
+          hint="Enter a bank transfer reference or teller number, or upload your receipt below."
         >
           <NmInput
             icon={Hash}
@@ -156,6 +168,53 @@ export function ReportPaymentDialog({ open, onClose, entry }: Props) {
             placeholder="e.g. GTB-839201"
             {...register("reference")}
           />
+        </NmField>
+
+        <NmField
+          label="Payment receipt"
+          error={evidenceError ?? undefined}
+          hint="Optional if you entered a reference. PDF, JPG or PNG up to 5 MB."
+        >
+          {receipt ? (
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary">
+                <FileText className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-foreground">{receipt.name}</span>
+                <span className="block text-xs text-muted-foreground">{(receipt.size / 1024 / 1024).toFixed(2)} MB</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setReceipt(null)}
+                className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+                aria-label="Remove receipt"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-surface px-4 py-3 transition-colors hover:border-brand-primary/50 hover:bg-brand-primary/5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary">
+                <UploadCloud className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-foreground">Choose receipt file</span>
+                <span className="block text-xs text-muted-foreground">PDF, JPG or PNG · max 5 MB</span>
+              </span>
+              <input
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                className="sr-only"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0] ?? null;
+                  setReceipt(file);
+                  setEvidenceError(null);
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
+          )}
         </NmField>
 
         <NmField

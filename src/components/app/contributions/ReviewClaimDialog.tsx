@@ -10,13 +10,13 @@
  * Calls POST /contributions/claims/{id}/review/
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, XCircle, Hash, FileText } from "lucide-react";
+import { CheckCircle2, XCircle, Hash, FileText, Paperclip, Loader2 } from "lucide-react";
 import { toast } from "@/lib/action-feedback";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmField, NmTextarea, NmErrorBanner } from "@/components/app/shared/NmField";
-import { reviewClaim } from "@/lib/api/contributions";
+import { getClaimReceipt, reviewClaim } from "@/lib/api/contributions";
 import { qk } from "@/lib/query-keys";
 import type { ContributionClaim } from "@/lib/types";
 import { ApiError } from "@/lib/api/client";
@@ -31,6 +31,10 @@ interface Props {
 export function ReviewClaimDialog({ open, onClose, claim, cycleId }: Props) {
   const [reviewNote, setReviewNote] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [receiptType, setReceiptType] = useState("");
+  const [receiptLoading, setReceiptLoading] = useState(false);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const { mutate, isPending } = useMutation({
@@ -64,6 +68,28 @@ export function ReviewClaimDialog({ open, onClose, claim, cycleId }: Props) {
     setReviewNote("");
     setServerError(null);
     onClose();
+  }
+
+  useEffect(() => () => {
+    if (receiptUrl) URL.revokeObjectURL(receiptUrl);
+  }, [receiptUrl]);
+
+  async function openReceipt() {
+    if (!claim) return;
+    setReceiptLoading(true);
+    setReceiptError(null);
+    try {
+      const blob = await getClaimReceipt(claim.id);
+      setReceiptUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return URL.createObjectURL(blob);
+      });
+      setReceiptType(blob.type);
+    } catch {
+      setReceiptError("Could not open this receipt. Please try again.");
+    } finally {
+      setReceiptLoading(false);
+    }
   }
 
   if (!claim) return null;
@@ -122,6 +148,29 @@ export function ReviewClaimDialog({ open, onClose, claim, cycleId }: Props) {
               </div>
             )}
           </div>
+        )}
+
+        {claim.receipt_name && (
+          <section className="rounded-xl border border-border bg-surface p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <Paperclip className="h-4 w-4 shrink-0 text-brand-primary" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-foreground">Payment receipt</p>
+                  <p className="truncate text-xs text-muted-foreground">{claim.receipt_name}</p>
+                </div>
+              </div>
+              <button type="button" onClick={openReceipt} disabled={receiptLoading} className="nm-btn-ghost shrink-0 rounded-lg px-3 py-2 text-xs font-semibold">
+                {receiptLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : receiptUrl ? "Reload" : "View receipt"}
+              </button>
+            </div>
+            {receiptError && <p role="alert" className="mt-2 text-xs text-destructive">{receiptError}</p>}
+            {receiptUrl && (receiptType.startsWith("image/") ? (
+              <img src={receiptUrl} alt="Uploaded payment receipt" className="mt-3 max-h-72 w-full rounded-lg border border-border object-contain" />
+            ) : (
+              <iframe title="Uploaded payment receipt" src={receiptUrl} className="mt-3 h-72 w-full rounded-lg border border-border" />
+            ))}
+          </section>
         )}
 
         {claim.review_note && (

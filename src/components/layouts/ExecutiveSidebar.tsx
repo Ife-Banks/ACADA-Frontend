@@ -14,6 +14,7 @@ import {
   LogOut,
   FileSignature,
   UserRound,
+  ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,7 @@ const NAV: NavItem[] = [
   // Executives are cooperative members too: let them report and review their
   // own contributions without leaving the executive portal.
   { label: "My Contributions", href: "/executive/contributions", icon: PiggyBank, roles: MEMBER_SELF_SERVICE },
+  { label: "Payment reports", href: "/executive/contribution-claims", icon: ClipboardCheck, roles: EXECUTIVE },
   { label: "Member self-service", href: "/member/dashboard", icon: UserRound, roles: MEMBER_SELF_SERVICE },
 ];
 

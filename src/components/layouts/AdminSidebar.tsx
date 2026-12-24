@@ -17,6 +17,7 @@ import {
   LogOut,
   FileSignature,
   UserRound,
+  ClipboardCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RollLabel } from "@/components/motion/RollLabel";
@@ -43,6 +44,7 @@ const NAV = [
   // Society administrators are members of their cooperative as well, so
   // surface their own contribution actions alongside officer tools.
   { label: "My Contributions", href: "/executive/contributions", icon: PiggyBank, group: "Member self-service" },
+  { label: "Payment reports", href: "/executive/contribution-claims", icon: ClipboardCheck, group: "Executive" },
   { label: "Member self-service", href: "/member/dashboard", icon: UserRound, group: "Member self-service" },
 ];
 

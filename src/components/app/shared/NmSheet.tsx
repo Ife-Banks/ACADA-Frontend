@@ -52,6 +52,7 @@ export function NmSheet({
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
       <SheetContent
         side={side}
+        showCloseButton={false}
         className={cn(
           "portal-form-sheet flex flex-col gap-0 p-0 border-l-0 nm-surface",
           width,

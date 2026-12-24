@@ -17,7 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useActiveLoans, useGuarantorRequests } from "@/hooks/useLoans";
+import { useActiveLoans, useAllLoanProducts, useGuarantorRequests } from "@/hooks/useLoans";
 import { LoanEligibilitySheet } from "./LoanEligibilitySheet";
 import { LoanApplicationSheet } from "./LoanApplicationSheet";
 import { MyLoanApplications } from "./MyLoanApplications";
@@ -196,6 +196,9 @@ export function MyLoansExplorer() {
 
   const { data, isLoading, isError, error, refetch } = useActiveLoans(page, PAGE_SIZE);
   const { data: guaranteeRequests } = useGuarantorRequests();
+  const productsQuery = useAllLoanProducts();
+  const activeProducts = (productsQuery.data ?? []).filter((product) => product.is_active);
+  const canStartApplication = !productsQuery.isLoading && !productsQuery.isError && activeProducts.length > 0;
 
   const pendingGuarantees = (guaranteeRequests ?? []).filter(
     (request) => request.guarantor_status === "pending"
@@ -222,10 +225,11 @@ export function MyLoansExplorer() {
           <h1>My loans</h1>
           <p>Check eligibility, apply for a loan, and track repayments.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setEligibilityOpen(true)}
+            disabled={!canStartApplication}
             className="nm-btn-primary flex items-center gap-2 rounded-xl bg-brand-primary text-white text-sm font-semibold px-4 py-2.5 hover:bg-brand-primary-hover transition-colors duration-200"
           >
             <ShieldCheck className="w-4 h-4" />
@@ -237,6 +241,7 @@ export function MyLoansExplorer() {
               setPrefill({ productId: undefined, maxAmount: undefined });
               setApplyOpen(true);
             }}
+            disabled={!canStartApplication}
             className="flex items-center gap-2 rounded-xl text-sm font-semibold px-4 py-2.5 nm-raised"
           >
             <FileCheck2 className="w-4 h-4" />
@@ -244,6 +249,18 @@ export function MyLoansExplorer() {
           </button>
         </div>
       </header>
+
+      {productsQuery.isLoading ? (
+        <p className="text-sm text-muted-foreground" role="status">Loading available loan products…</p>
+      ) : productsQuery.isError ? (
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-foreground" role="alert">
+          Loan products could not be loaded. <button type="button" onClick={() => productsQuery.refetch()} className="font-semibold underline">Try again</button>
+        </div>
+      ) : activeProducts.length === 0 ? (
+        <div className="rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-muted-foreground">
+          Your society has no active loan products right now. Ask your society administrator to activate a product before applying.
+        </div>
+      ) : null}
 
       {/* Pending guarantee callout */}
       {pendingGuarantees > 0 && (

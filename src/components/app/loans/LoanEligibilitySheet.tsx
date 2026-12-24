@@ -85,7 +85,7 @@ export function LoanEligibilitySheet({ open, onClose, onApply }: Props) {
 
   /* Fetch the full product catalogue — a member must be able to compare
      every product the society offers, not just the first page. */
-  const { data: allProducts, isLoading: productsLoading } = useAllLoanProducts();
+  const { data: allProducts, isLoading: productsLoading, isError: productsError, refetch: refetchProducts } = useAllLoanProducts();
   const products = (allProducts ?? []).filter((p) => p.is_active);
 
   const { register, handleSubmit, watch, formState: { errors } } =
@@ -136,6 +136,16 @@ export function LoanEligibilitySheet({ open, onClose, onApply }: Props) {
       description="See if you qualify for a loan before applying."
     >
       <div className="flex flex-col gap-5">
+        {productsError ? (
+          <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-foreground" role="alert">
+            Loan products could not be loaded. <button type="button" onClick={() => refetchProducts()} className="font-semibold underline">Try again</button>
+          </div>
+        ) : !productsLoading && products.length === 0 ? (
+          <div className="rounded-xl border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
+            There are no active loan products available from your society right now. Contact your society administrator.
+          </div>
+        ) : null}
+
         {/* Check form */}
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <NmField label="Loan product" error={errors.loan_product_id?.message} required>
@@ -185,7 +195,7 @@ export function LoanEligibilitySheet({ open, onClose, onApply }: Props) {
 
           <button
             type="submit"
-            disabled={isPending || !selectedProductId}
+            disabled={isPending || productsLoading || productsError || products.length === 0 || !selectedProductId}
             className="nm-btn-primary w-full flex items-center justify-center gap-2 rounded-xl bg-brand-primary text-white font-semibold text-sm py-3 hover:bg-brand-primary-hover transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
           >
             {isPending ? (

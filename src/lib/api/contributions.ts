@@ -3,7 +3,7 @@
  * dividends, agreements, exit requests, and member self-service.
  */
 
-import { api } from "./client";
+import { api, ApiError, fetchWithAuth } from "./client";
 import type {
   ContributionPlan,
   ContributionCycle,
@@ -160,8 +160,31 @@ export async function createClaim(payload: {
   amount: string;
   reference?: string;
   note?: string;
+  receipt?: File | null;
 }) {
-  return api.post<ContributionClaim>("/contributions/claims/", payload);
+  const form = new FormData();
+  form.append("entry", payload.entry);
+  form.append("amount", payload.amount);
+  if (payload.reference) form.append("reference", payload.reference);
+  if (payload.note) form.append("note", payload.note);
+  if (payload.receipt) form.append("receipt", payload.receipt);
+
+  const response = await fetchWithAuth("/contributions/claims/", {
+    method: "POST",
+    body: form,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new ApiError(response.status, data);
+  return data as ContributionClaim;
+}
+
+export async function getClaimReceipt(id: string): Promise<Blob> {
+  const response = await fetchWithAuth(`/contributions/claims/${id}/receipt/`);
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, data);
+  }
+  return response.blob();
 }
 
 export async function cancelClaim(id: string) {

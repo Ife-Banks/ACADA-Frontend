@@ -81,7 +81,7 @@ export function LoanApplicationSheet({
 
   /* Product list — the full catalogue, so a member can pick any product
      the society offers. */
-  const { data: allProducts } = useAllLoanProducts();
+  const { data: allProducts, isLoading: productsLoading, isError: productsError, refetch: refetchProducts } = useAllLoanProducts();
   const products = (allProducts ?? []).filter((p) => p.is_active);
 
   /*
@@ -286,7 +286,8 @@ export function LoanApplicationSheet({
 
   const vals = getValues();
   const nextDisabled =
-    step === 1 && guarantorIds.length < requiredGuarantors;
+    (step === 0 && (productsLoading || productsError || products.length === 0)) ||
+    (step === 1 && guarantorIds.length < requiredGuarantors);
 
   return (
     <NmStepSheet
@@ -305,13 +306,22 @@ export function LoanApplicationSheet({
       {/* ── Step 0: Product & Amount ── */}
       {step === 0 && (
         <div className="flex flex-col gap-5">
+          {productsError ? (
+            <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-foreground" role="alert">
+              Loan products could not be loaded. <button type="button" onClick={() => refetchProducts()} className="font-semibold underline">Try again</button>
+            </div>
+          ) : !productsLoading && products.length === 0 ? (
+            <div className="rounded-xl border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
+              There are no active loan products available from your society right now. Contact your society administrator.
+            </div>
+          ) : null}
           <NmField label="Loan product" error={errors.loan_product?.message} required>
             <NmSelect
               icon={Landmark}
               error={!!errors.loan_product}
               {...register("loan_product")}
             >
-              <option value="">Select a product</option>
+              <option value="">{productsLoading ? "Loading products…" : "Select a product"}</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
