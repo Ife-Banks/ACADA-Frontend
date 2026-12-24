@@ -15,7 +15,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { CalendarDays, Coins, PiggyBank } from "lucide-react";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { SetupFormSection } from "@/components/app/shared/SetupFormSection";

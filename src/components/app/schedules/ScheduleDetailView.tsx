@@ -14,7 +14,7 @@ import {
   Loader2,
   Users,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSchedule } from "@/hooks/useSchedules";
 import { BatchStatusBadge, BatchTypeBadge } from "./ScheduleBadges";

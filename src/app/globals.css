@@ -1022,6 +1022,15 @@ body {
 .member-change-option-status.is-danger.is-selected .member-change-option-label { color: #a63f38; }
 .member-change-option-label { color: var(--portal-ink); font-size: .76rem; font-weight: 740; }
 .member-change-empty { border: 1px dashed var(--portal-line); border-radius: .75rem; padding: .8rem; color: var(--portal-muted); font-size: .7rem; line-height: 1.5; }
+.action-feedback-dialog { max-width: 26rem !important; }
+.action-feedback-body { display: grid; justify-items: center; gap: .8rem; text-align: center; }
+.action-feedback-icon { display: grid; width: 3.1rem; height: 3.1rem; place-items: center; border: 1px solid #cde4d0; border-radius: 1rem; background: #eff8ed; color: #17804e; }
+.action-feedback-icon svg { width: 1.6rem; height: 1.6rem; }
+.action-feedback-body.is-error .action-feedback-icon { border-color: #f0cbc6; background: #fff1ef; color: #b5443b; }
+.action-feedback-body > p { max-width: 22rem; color: var(--portal-muted, #68776f); font-size: .82rem; line-height: 1.55; }
+.action-feedback-dismiss { min-width: 6.2rem; min-height: 2.45rem; border: 1px solid #174c3b; border-radius: .7rem; margin-top: .2rem; background: #174c3b; padding: .5rem 1rem; color: #fff; font-size: .75rem; font-weight: 720; }
+.action-feedback-dismiss:hover { background: #23684f; }
+.action-feedback-dismiss:focus-visible { outline: 3px solid rgba(35,104,79,.25); outline-offset: 2px; }
 
 @media (max-width: 700px) {
   .loan-products-heading { align-items: stretch; flex-direction: column; gap: .8rem; }

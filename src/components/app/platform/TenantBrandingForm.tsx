@@ -10,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { Image, Palette, Save } from "lucide-react";
 import {
   NmField,

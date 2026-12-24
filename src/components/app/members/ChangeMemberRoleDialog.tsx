@@ -15,7 +15,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ShieldCheck, UserRound } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmErrorBanner } from "@/components/app/shared/NmField";
 import { updateMemberRole } from "@/lib/api/members";

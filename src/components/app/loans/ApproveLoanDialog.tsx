@@ -22,7 +22,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmField, NmTextarea, NmErrorBanner } from "@/components/app/shared/NmField";
 import { decideLoanApplication } from "@/lib/api/loans";

@@ -13,6 +13,7 @@ import {
   Coins,
   LogOut,
   FileSignature,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ interface NavItem {
 const OFFICER: UserRole[] = ["COMMITTEE_MEMBER", "EXECUTIVE", "SOCIETY_ADMIN"];
 /** Roles that may act, not just read. */
 const EXECUTIVE: UserRole[] = ["EXECUTIVE", "SOCIETY_ADMIN"];
+const MEMBER_SELF_SERVICE: UserRole[] = ["EXECUTIVE", "SOCIETY_ADMIN"];
 
 const NAV: NavItem[] = [
   { label: "Dashboard",         href: "/executive/dashboard",  icon: LayoutDashboard, roles: OFFICER },
@@ -50,6 +52,10 @@ const NAV: NavItem[] = [
   { label: "Agreements",        href: "/executive/agreements", icon: FileSignature,  roles: ["SOCIETY_ADMIN"] },
   { label: "Schedules",         href: "/executive/schedules",  icon: FileText,       roles: EXECUTIVE },
   { label: "Contribution Plans", href: "/executive/plans",     icon: PiggyBank,      roles: ["SOCIETY_ADMIN"] },
+  // Executives are cooperative members too: let them report and review their
+  // own contributions without leaving the executive portal.
+  { label: "My Contributions", href: "/executive/contributions", icon: PiggyBank, roles: MEMBER_SELF_SERVICE },
+  { label: "Member self-service", href: "/member/dashboard", icon: UserRound, roles: MEMBER_SELF_SERVICE },
 ];
 
 export function ExecutiveSidebar() {
@@ -68,7 +74,7 @@ export function ExecutiveSidebar() {
     <aside className="hidden lg:flex flex-col w-64 min-h-screen bg-sidebar-bg text-sidebar-fg shrink-0">
       <SidebarBrand />
 
-      <nav className="flex-1 px-3 py-4 space-y-0.5">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
         {nav.map(({ label, href, icon: Icon }) => (
           <Link
             key={href}

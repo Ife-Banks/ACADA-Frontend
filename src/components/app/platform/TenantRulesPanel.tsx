@@ -23,7 +23,7 @@ import {
   Inbox,
   SlidersHorizontal,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NmSheet } from "@/components/app/shared/NmSheet";
 import {

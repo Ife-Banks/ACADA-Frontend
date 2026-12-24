@@ -13,7 +13,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, XCircle, Hash, FileText } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmField, NmTextarea, NmErrorBanner } from "@/components/app/shared/NmField";
 import { reviewClaim } from "@/lib/api/contributions";

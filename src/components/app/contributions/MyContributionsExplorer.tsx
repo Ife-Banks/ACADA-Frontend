@@ -18,7 +18,7 @@ import {
   Inbox,
   HandCoins,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import {
   useMyBalance,
   useMyContributions,

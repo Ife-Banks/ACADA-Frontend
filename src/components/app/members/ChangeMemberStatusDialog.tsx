@@ -24,7 +24,7 @@ import {
   Check,
   UserRound,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmField, NmTextarea, NmErrorBanner } from "@/components/app/shared/NmField";
 import { updateMemberStatus } from "@/lib/api/members";

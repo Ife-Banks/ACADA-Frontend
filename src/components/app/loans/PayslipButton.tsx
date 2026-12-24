@@ -11,7 +11,7 @@ import { useState } from "react";
 import { FileText, Loader2 } from "lucide-react";
 import { getLoanPayslip } from "@/lib/api/loans";
 import { ApiError } from "@/lib/api/client";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 
 interface Props {
   applicationId: string;

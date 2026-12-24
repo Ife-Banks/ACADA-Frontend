@@ -15,7 +15,7 @@ import {
   Power,
   Search,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/action-feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,

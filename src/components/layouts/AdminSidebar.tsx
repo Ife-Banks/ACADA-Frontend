@@ -16,6 +16,7 @@ import {
   Coins,
   LogOut,
   FileSignature,
+  UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RollLabel } from "@/components/motion/RollLabel";
@@ -39,6 +40,10 @@ const NAV = [
   { label: "Share Capital",     href: "/executive/shares",    icon: Share2,         group: "Executive" },
   { label: "Dividends",          href: "/executive/dividends", icon: Coins,          group: "Executive" },
   { label: "Exit Requests",     href: "/executive/exit-requests", icon: LogOut,      group: "Executive" },
+  // Society administrators are members of their cooperative as well, so
+  // surface their own contribution actions alongside officer tools.
+  { label: "My Contributions", href: "/executive/contributions", icon: PiggyBank, group: "Member self-service" },
+  { label: "Member self-service", href: "/member/dashboard", icon: UserRound, group: "Member self-service" },
 ];
 
 export function AdminSidebar() {
@@ -51,7 +56,7 @@ export function AdminSidebar() {
     <aside className="hidden lg:flex flex-col w-64 min-h-screen bg-sidebar-bg text-sidebar-fg shrink-0">
       <SidebarBrand subtitle="PRESIDENT PORTAL" />
 
-      <nav className="flex-1 px-3 py-4 space-y-4">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
         {groups.map((group) => (
           <div key={group}>
             <p className="px-3 mb-1 text-xs font-semibold uppercase tracking-wider text-sidebar-fg/50">
