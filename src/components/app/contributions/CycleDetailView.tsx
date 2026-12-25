@@ -206,9 +206,9 @@ export function CycleDetailView({ id }: { id: string }) {
       </section>
 
       {/* ── Tabs ── */}
-      <Tabs value={tab} onValueChange={(v) => { setTab(v); setPage(1); }} className="min-w-0">
-        <TabsList variant="line" className="max-w-full gap-4 overflow-x-auto">
-          <TabsTrigger value="entries" className="text-sm">
+      <Tabs value={tab} onValueChange={(v) => { setTab(v); setPage(1); }} className="min-w-0 flex-col">
+        <TabsList variant="line" className="w-full max-w-full justify-start gap-4 overflow-x-auto">
+          <TabsTrigger value="entries" className="flex-none text-sm">
             Entries
             {total > 0 && (
               <span className="ml-1.5 h-5 min-w-5 px-1.5 rounded-full nm-chip text-[10px] font-bold text-brand-primary flex items-center justify-center">
@@ -216,7 +216,7 @@ export function CycleDetailView({ id }: { id: string }) {
               </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="penalties" className="text-sm">
+          <TabsTrigger value="penalties" className="flex-none text-sm">
             Penalties
             {penaltyRows.length > 0 && (
               <span className="ml-1.5 h-5 min-w-5 px-1.5 rounded-full nm-chip text-[10px] font-bold text-warning flex items-center justify-center">
@@ -224,7 +224,7 @@ export function CycleDetailView({ id }: { id: string }) {
               </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="claims" className="text-sm">
+          <TabsTrigger value="claims" className="flex-none text-sm">
             Claims
             {claimTotal > 0 && (
               <span className="ml-1.5 h-5 min-w-5 px-1.5 rounded-full nm-chip text-[10px] font-bold text-brand-primary flex items-center justify-center">
@@ -235,7 +235,7 @@ export function CycleDetailView({ id }: { id: string }) {
         </TabsList>
 
         {/* ══ Entries ══ */}
-        <TabsContent value="entries" className="mt-4">
+        <TabsContent value="entries" className="mt-4 w-full min-w-0">
           <div className="nm-raised-lg rounded-3xl overflow-hidden">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b border-border">
               <div className="min-w-0 flex-1">
@@ -391,7 +391,7 @@ export function CycleDetailView({ id }: { id: string }) {
         </TabsContent>
 
         {/* ══ Penalties ══ */}
-        <TabsContent value="penalties" className="mt-4">
+        <TabsContent value="penalties" className="mt-4 w-full min-w-0">
           <div className="nm-raised-lg rounded-3xl overflow-hidden">
             <div className="border-b border-border px-4 py-4">
               <h2 className="text-sm font-bold text-foreground">Cycle penalties</h2>
@@ -466,7 +466,7 @@ export function CycleDetailView({ id }: { id: string }) {
         </TabsContent>
 
         {/* ══ Claims ══ */}
-        <TabsContent value="claims" className="mt-4">
+        <TabsContent value="claims" className="mt-4 w-full min-w-0">
           <div className="nm-raised-lg rounded-3xl overflow-hidden">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b border-border">
               <div className="flex-1">
