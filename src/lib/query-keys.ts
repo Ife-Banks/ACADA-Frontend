@@ -62,6 +62,7 @@ export const qk = {
       [ROOT, "contributions", "cycles", cycleId, "penalties"] as const,
     ledger: (page = 1, pageSize = 25) =>
       [ROOT, "contributions", "ledger", { page, pageSize }] as const,
+    ledgerAccounts: [ROOT, "contributions", "ledger-accounts"] as const,
     shareProducts: [ROOT, "contributions", "share-products"] as const,
     allShareProducts: [ROOT, "contributions", "share-products", "all"] as const,
     shareholdings: [ROOT, "contributions", "shareholdings"] as const,

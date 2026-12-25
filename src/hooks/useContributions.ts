@@ -25,6 +25,7 @@ import {
   getMyBalance,
   getMyContributionSummary,
   getLedger,
+  getLedgerAccounts,
   getShareProducts,
   getAllShareProducts,
   getShareholdings,
@@ -194,6 +195,14 @@ export function useLedger(page = 1, pageSize = 25) {
     placeholderData: (prev) => prev,
     staleTime: THIRTY_SEC,
     refetchOnWindowFocus: true,
+  });
+}
+
+export function useLedgerAccounts() {
+  return useQuery({
+    queryKey: qk.contributions.ledgerAccounts,
+    queryFn: getLedgerAccounts,
+    staleTime: FIVE_MIN,
   });
 }
 

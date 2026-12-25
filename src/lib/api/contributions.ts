@@ -11,6 +11,8 @@ import type {
   ContributionClaim,
   PenaltyEntry,
   FinancialLedgerEntry,
+  LedgerAccount,
+  LedgerPostingInput,
   MemberBalance,
   MemberContributionSummary,
   ShareProduct,
@@ -201,12 +203,29 @@ export async function reviewClaim(
 // ─── Ledger ───────────────────────────────────────────────────────────────────
 
 export async function getLedger(
-  params?: PaginationParams & { member_profile_id?: string }
+  params?: PaginationParams & { member_profile_id?: string; account_id?: string }
 ) {
   return api.get<PaginatedResponse<FinancialLedgerEntry>>(
     "/contributions/ledger/",
     params
   );
+}
+
+export async function getLedgerAccounts() {
+  const response = await api.get<PaginatedResponse<LedgerAccount>>("/contributions/ledger-accounts/", { page_size: 100 });
+  return response.results;
+}
+
+export async function createLedgerAccount(payload: Pick<LedgerAccount, "name"> & Partial<Pick<LedgerAccount, "is_active" | "member_visible" | "sort_order">>) {
+  return api.post<LedgerAccount>("/contributions/ledger-accounts/", payload);
+}
+
+export async function updateLedgerAccount(id: string, payload: Partial<Pick<LedgerAccount, "name" | "is_active" | "member_visible" | "sort_order">>) {
+  return api.patch<LedgerAccount>(`/contributions/ledger-accounts/${id}/`, payload);
+}
+
+export async function createLedgerPosting(payload: LedgerPostingInput) {
+  return api.post<FinancialLedgerEntry>("/contributions/ledger-postings/", payload);
 }
 
 // ─── Share Products ───────────────────────────────────────────────────────────

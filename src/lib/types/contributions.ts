@@ -133,14 +133,43 @@ export interface PenaltyEntry {
 export interface FinancialLedgerEntry {
   id: string;
   member_profile: string;
+  member_name: string;
+  account: string;
+  account_name: string;
+  account_code: string;
   event_type: LedgerEventType;
   description: string;
+  reference_number: string;
+  external_reference: string;
   source_table: string;
   source_id: string;
   debit: string;
   credit: string;
   balance_after: string;
+  account_received: string;
+  account_withdrawn: string;
+  account_balance_after: string;
   posted_at: string;
+}
+
+export interface LedgerAccount {
+  id: string;
+  code: string;
+  name: string;
+  category: "savings" | "loans" | "land_account" | "share_investments" | "special_deposits" | "custom";
+  is_active: boolean;
+  member_visible: boolean;
+  is_system: boolean;
+  sort_order: number;
+}
+
+export interface LedgerPostingInput {
+  account_id: string;
+  member_profile_id: string;
+  direction: "received" | "withdrawn";
+  amount: string;
+  particulars: string;
+  external_reference?: string;
 }
 
 /** Response from GET /contributions/my/balance/ */

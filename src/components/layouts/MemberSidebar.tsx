@@ -10,6 +10,7 @@ import {
   UserCircle,
   Share2,
   LogOut,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RollLabel } from "@/components/motion/RollLabel";
@@ -22,6 +23,7 @@ const NAV = [
   { label: "Dashboard",     href: "/member/dashboard",     icon: LayoutDashboard },
   { label: "Contributions", href: "/member/contributions", icon: PiggyBank },
   { label: "My Shares",     href: "/member/shares",        icon: Share2 },
+  { label: "Financial ledger", href: "/member/ledger", icon: BookOpen },
   { label: "Loans",         href: "/member/loans",         icon: CreditCard },
   { label: "Notifications", href: "/member/notifications", icon: Bell },
   { label: "Exit",          href: "/member/exit",          icon: LogOut },

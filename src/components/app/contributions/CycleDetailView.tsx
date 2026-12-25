@@ -81,15 +81,15 @@ function MetaItem({
   value: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="w-8 h-8 rounded-lg nm-inset flex items-center justify-center shrink-0">
-        <Icon className="w-4 h-4 text-muted-foreground" />
+    <div className="flex min-w-0 items-start gap-3 rounded-2xl border border-border bg-card p-3.5">
+      <span className="grid h-9 w-9 place-items-center rounded-xl border border-border bg-muted/40 shrink-0">
+        <Icon className="w-4 h-4 text-brand-primary" />
       </span>
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+        <p className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground font-bold">
           {label}
         </p>
-        <p className="text-sm font-bold text-foreground truncate">{value}</p>
+        <p className="mt-1 text-sm font-semibold text-foreground break-words">{value}</p>
       </div>
     </div>
   );
@@ -115,6 +115,7 @@ export function CycleDetailView({ id }: { id: string }) {
     cycle: id,
     status: claimStatus === "all" ? undefined : claimStatus,
   });
+  const pendingEntries = useCycleEntries(id, 1, 1, "pending");
 
   const entryRows = entries.data?.results ?? [];
   const penaltyRows = penalties.data ?? [];
@@ -124,10 +125,13 @@ export function CycleDetailView({ id }: { id: string }) {
   const from = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const to = Math.min(page * PAGE_SIZE, total);
 
-  const openPendingCount = entryRows.filter((e) => e.status === "pending").length;
+  const openPendingCount = pendingEntries.data?.count ?? 0;
+  const confirmationPercent = cycle.data?.entry_count
+    ? Math.min(100, (cycle.data.confirmed_count / cycle.data.entry_count) * 100)
+    : 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="executive-cycle-detail flex min-w-0 flex-col gap-5 sm:gap-6">
       {/* ── Back link ── */}
       <Link
         href="/executive/cycles"
@@ -138,10 +142,7 @@ export function CycleDetailView({ id }: { id: string }) {
       </Link>
 
       {/* ── Header card ── */}
-      <div
-        className="nm-raised-lg rounded-3xl p-6"
-        style={{ animation: "var(--animate-fade-up)" }}
-      >
+      <section className="nm-raised-lg rounded-3xl p-4 sm:p-6" style={{ animation: "var(--animate-fade-up)" }}>
         {cycle.isLoading ? (
           <div className="flex flex-col gap-4">
             <Skeleton className="h-8 w-56 rounded-xl" />
@@ -155,91 +156,61 @@ export function CycleDetailView({ id }: { id: string }) {
           <NmErrorBanner message="Could not load this cycle. Check your connection and try again." />
         ) : !cycle.data ? null : (
           <>
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl nm-inset flex items-center justify-center">
-                  <CalendarDays className="w-6 h-6 text-brand-primary" />
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-border bg-muted/40">
+                    <CalendarDays className="w-5 h-5 text-brand-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Contribution cycle</p>
+                    <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                      {cycle.data.period_display}
+                    </h1>
+                    <p className="text-xs text-muted-foreground">Created {formatDate(cycle.data.created_at)}</p>
+                  </div>
                 </div>
-                <div>
-                  <h1 className="text-xl font-bold text-foreground">
-                    {cycle.data.period_display}
-                  </h1>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Created {formatDate(cycle.data.created_at)}
-                  </p>
+                <div className="flex items-center gap-2 self-start sm:self-center">
+                  <CycleStatusBadge status={cycle.data.status} />
+                  <span className="rounded-full border border-border bg-muted/30 px-3 py-1 text-xs font-semibold text-muted-foreground">
+                    {cycle.data.closed_at ? `Closed ${formatDate(cycle.data.closed_at)}` : "Open cycle"}
+                  </span>
                 </div>
               </div>
-              <CycleStatusBadge status={cycle.data.status} />
-            </div>
 
-            {cycle.data.notes && (
-              <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
-                {cycle.data.notes}
-              </p>
-            )}
+              {cycle.data.notes && <p className="rounded-xl border border-border bg-muted/20 px-4 py-3 text-sm leading-relaxed text-muted-foreground">{cycle.data.notes}</p>}
 
-            {/* Confirmation progress */}
-            <div className="nm-inset rounded-2xl px-4 py-3 mt-4">
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-xs font-semibold text-muted-foreground">
-                  Contribution confirmation
-                </p>
-                <p className="text-xs font-bold text-foreground">
-                  {cycle.data.confirmed_count}/{cycle.data.entry_count} confirmed
-                </p>
+              <div className="rounded-2xl border border-border bg-muted/20 p-4 sm:p-5">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div><p className="text-sm font-semibold text-foreground">Contribution confirmation</p><p className="mt-1 text-xs text-muted-foreground">Confirmed contributions for this cycle</p></div>
+                  <p className="text-sm font-bold tabular-nums text-foreground">{cycle.data.confirmed_count} <span className="font-medium text-muted-foreground">of {cycle.data.entry_count}</span></p>
+                </div>
+                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-border/70" role="progressbar" aria-valuenow={confirmationPercent} aria-valuemin={0} aria-valuemax={100} aria-label="Contribution confirmations">
+                  <div className="h-full rounded-full bg-brand-primary transition-[width] duration-500" style={{ width: `${confirmationPercent}%` }} />
+                </div>
               </div>
-              <div className="mt-2 h-2 rounded-full bg-muted overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-success transition-all duration-500"
-                  style={{
-                    width: `${
-                      cycle.data.entry_count === 0
-                        ? 0
-                        : (cycle.data.confirmed_count / cycle.data.entry_count) * 100
-                    }%`,
-                  }}
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <MetaItem icon={Users} label="Entries" value={cycle.data.entry_count} />
+                <MetaItem icon={CheckCircle2} label="Confirmed" value={cycle.data.confirmed_count} />
+                <MetaItem
+                  icon={Hash}
+                  label="Generated by"
+                  value={cycle.data.generated_by_name ?? (cycle.data.generated_by === user?.id ? user?.full_name ?? "You" : "Society officer")}
                 />
+                <MetaItem icon={CalendarDays} label="Closed" value={cycle.data.closed_at ? formatDate(cycle.data.closed_at) : "Not closed"} />
               </div>
-            </div>
-
-            {/* Meta grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
-              <MetaItem
-                icon={Users}
-                label="Entries"
-                value={cycle.data.entry_count}
-              />
-              <MetaItem
-                icon={CheckCircle2}
-                label="Confirmed"
-                value={cycle.data.confirmed_count}
-              />
-              <MetaItem
-                icon={Hash}
-                label="Generated by"
-                value={
-                  cycle.data.generated_by_name ??
-                  (cycle.data.generated_by === user?.id
-                    ? user?.full_name ?? "You"
-                    : "Society officer")
-                }
-              />
-              <MetaItem
-                icon={CalendarDays}
-                label="Closed"
-                value={cycle.data.closed_at ? formatDate(cycle.data.closed_at) : "Not closed"}
-              />
             </div>
           </>
         )}
-      </div>
+      </section>
 
       {/* ── Tabs ── */}
-      <Tabs value={tab} onValueChange={(v) => { setTab(v); setPage(1); }}>
-        <TabsList variant="line" className="gap-4">
+      <Tabs value={tab} onValueChange={(v) => { setTab(v); setPage(1); }} className="min-w-0">
+        <TabsList variant="line" className="max-w-full gap-4 overflow-x-auto">
           <TabsTrigger value="entries" className="text-sm">
             Entries
-            {entryRows.length > 0 && (
+            {total > 0 && (
               <span className="ml-1.5 h-5 min-w-5 px-1.5 rounded-full nm-chip text-[10px] font-bold text-brand-primary flex items-center justify-center">
                 {total}
               </span>
@@ -267,22 +238,25 @@ export function CycleDetailView({ id }: { id: string }) {
         <TabsContent value="entries" className="mt-4">
           <div className="nm-raised-lg rounded-3xl overflow-hidden">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b border-border">
-              <div className="flex-1 grid grid-cols-1 sm:grid-cols-[1fr_170px] gap-3">
-                <NmSelect
-                  value={entryStatus}
-                  onChange={(e) => {
-                    setEntryStatus(e.target.value);
-                    setPage(1);
-                  }}
-                  className="py-2.5"
-                >
-                  <option value="all">All statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="partial">Partial</option>
-                  <option value="missed">Missed</option>
-                </NmSelect>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-bold text-foreground">Contribution entries</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">Review amounts due and confirm payments received.</p>
               </div>
+              <NmSelect
+                value={entryStatus}
+                aria-label="Filter cycle entries by status"
+                onChange={(e) => {
+                  setEntryStatus(e.target.value);
+                  setPage(1);
+                }}
+                className="py-2.5 sm:w-48"
+              >
+                <option value="all">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="partial">Partial</option>
+                <option value="missed">Missed</option>
+              </NmSelect>
               {isExecutiveOrAbove && (
                 <button
                   type="button"
@@ -308,7 +282,7 @@ export function CycleDetailView({ id }: { id: string }) {
                 </div>
               )}
 
-              {entries.isLoading ? (
+              {entries.isLoading || pendingEntries.isLoading ? (
                 <div className="flex flex-col gap-3 pt-3">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <Skeleton key={i} className="h-11 w-full rounded-xl" />
@@ -419,6 +393,10 @@ export function CycleDetailView({ id }: { id: string }) {
         {/* ══ Penalties ══ */}
         <TabsContent value="penalties" className="mt-4">
           <div className="nm-raised-lg rounded-3xl overflow-hidden">
+            <div className="border-b border-border px-4 py-4">
+              <h2 className="text-sm font-bold text-foreground">Cycle penalties</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">Missed or late contribution charges associated with this cycle.</p>
+            </div>
             <div className="px-4 pb-4 pt-4">
               {penalties.isLoading ? (
                 <div className="flex flex-col gap-3">

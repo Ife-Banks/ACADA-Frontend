@@ -24,6 +24,7 @@ import {
   XCircle,
   ChevronRight,
   AlertCircle,
+  Info,
   Loader2,
   Landmark,
 } from "lucide-react";
@@ -47,24 +48,40 @@ type FormValues = z.infer<typeof schema>;
 /* ─── Rule result row ──────────────────────────────────────────── */
 
 function RuleRow({ rule }: { rule: RuleResult }) {
+  const informational = rule.details.informational === true;
+  const message = rule.message.replace(/^[✓✗]\s*/, "");
   return (
     <div
       className={cn(
         "flex items-start gap-3 p-3.5 rounded-xl transition-all duration-200",
-        rule.passed ? "nm-raised" : "nm-raised border-l-2 border-destructive"
+        informational
+          ? "nm-raised border-l-2 border-warning"
+          : rule.passed
+            ? "nm-raised border-l-2 border-success/60"
+            : "nm-raised border-l-2 border-destructive"
       )}
     >
-      {rule.passed ? (
+      {informational ? (
+        <Info className="w-4 h-4 text-warning mt-0.5 shrink-0" />
+      ) : rule.passed ? (
         <CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" />
       ) : (
         <XCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
       )}
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-foreground capitalize">
-          {rule.rule_name.replace(/_/g, " ")}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs font-semibold text-foreground capitalize">
+            {rule.rule_name.replace(/_/g, " ")}
+          </p>
+          <span className={cn(
+            "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+            informational ? "bg-warning/10 text-warning" : rule.passed ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"
+          )}>
+            {informational ? "Application step" : rule.passed ? "Passed" : "Needs attention"}
+          </span>
+        </div>
         <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-          {rule.message}
+          {message}
         </p>
       </div>
     </div>
@@ -92,6 +109,7 @@ export function LoanEligibilitySheet({ open, onClose, onApply }: Props) {
     useForm<FormValues>({ resolver: zodResolver(schema) });
 
   const selectedProductId = watch("loan_product_id");
+  const selectedProduct = products.find((product) => product.id === selectedProductId);
 
   /* Eligibility mutation */
   const { mutate, isPending } = useMutation({
@@ -125,8 +143,13 @@ export function LoanEligibilitySheet({ open, onClose, onApply }: Props) {
   }
 
   const passedAll = result?.eligible && !result?.blocked_on_guarantors;
-  const passCount = result?.rules.filter((r) => r.passed).length ?? 0;
-  const totalCount = result?.rules.length ?? 0;
+  const evaluatedRules = result?.rules.filter((rule) => rule.details.informational !== true) ?? [];
+  const passCount = evaluatedRules.filter((rule) => rule.passed).length;
+  const totalCount = evaluatedRules.length;
+  const applicationSteps = result?.rules.filter((rule) => rule.details.informational === true).length ?? 0;
+  const amountLimitFailed = result?.rules.some(
+    (rule) => rule.rule_name === "amount_limit" && !rule.passed
+  ) ?? false;
 
   return (
     <NmSheet
@@ -167,7 +190,9 @@ export function LoanEligibilitySheet({ open, onClose, onApply }: Props) {
 
           <NmField
             label="Desired amount (optional)"
-            hint="Leave blank to check against the product maximum."
+            hint={selectedProduct
+              ? `Leave blank to check the product maximum. Product minimum: ${selectedProduct.min_amount ? `₦${Number(selectedProduct.min_amount).toLocaleString("en-NG")}` : "none"}; product maximum: ${selectedProduct.max_amount ? `₦${Number(selectedProduct.max_amount).toLocaleString("en-NG")}` : "based on your contribution balance"}.`
+              : "Select a product to see its amount limits. Leave blank to check against the product maximum."}
             error={errors.amount?.message}
           >
             <NmInput
@@ -232,15 +257,22 @@ export function LoanEligibilitySheet({ open, onClose, onApply }: Props) {
                   <AlertCircle className="w-5 h-5 text-destructive" />
                 )}
                 <span className="font-bold text-foreground text-sm">
-                  {passedAll ? "You are eligible" : result.blocked_on_guarantors ? "Awaiting guarantors" : "Not eligible"}
+                  {passedAll
+                    ? applicationSteps > 0 ? "Eligible pending guarantor confirmation" : "You are eligible"
+                    : result.blocked_on_guarantors ? "Awaiting guarantors" : "Not eligible"}
                 </span>
                 <span className="ml-auto text-xs text-muted-foreground font-medium">
-                  {passCount}/{totalCount} rules passed
+                  {passCount}/{totalCount} checks passed
                 </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {result.message}
               </p>
+              {applicationSteps > 0 && (
+                <p className="mt-2 rounded-xl bg-warning/10 px-3 py-2 text-xs text-foreground">
+                  {applicationSteps === 1 ? "One requirement" : `${applicationSteps} requirements`} will be checked during the application. A named guarantor must confirm before the loan can proceed.
+                </p>
+              )}
               {passedAll && (
                 <p className="text-xs font-semibold text-success mt-1">
                   Max borrowable: ₦{Number(result.max_borrowable).toLocaleString("en-NG")} ·{" "}
@@ -255,6 +287,11 @@ export function LoanEligibilitySheet({ open, onClose, onApply }: Props) {
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
                   Repayment estimate
                 </p>
+                {amountLimitFailed && (
+                  <p className="mb-3 rounded-lg bg-warning/10 px-3 py-2 text-xs text-foreground">
+                    This estimate is for the amount and term entered. The requested amount is outside this product’s allowed range, so the estimate does not mean the application qualifies.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <p className="text-[10px] text-muted-foreground">Monthly installment</p>

@@ -10,18 +10,19 @@
  */
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Building2, FileJson, Palette, SlidersHorizontal } from "lucide-react";
+import { Building2, FileJson, Palette, SlidersHorizontal, Wallet } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { NmErrorBanner } from "@/components/app/shared/NmField";
 import { TenantBrandingForm } from "@/components/app/platform/TenantBrandingForm";
 import { TenantRulesPanel } from "@/components/app/platform/TenantRulesPanel";
 import { TenantSettingsForm } from "@/components/app/platform/TenantSettingsForm";
+import { LedgerAccountsPanel } from "@/components/app/contributions/LedgerAccountsPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenant } from "@/hooks/useTenants";
 import { ApiError } from "@/lib/api/client";
 
-const VALID_TABS = ["branding", "settings", "rules"] as const;
+const VALID_TABS = ["branding", "settings", "rules", "accounts"] as const;
 type SettingsTab = (typeof VALID_TABS)[number];
 
 export function SocietySettingsView() {
@@ -130,6 +131,10 @@ export function SocietySettingsView() {
             <FileJson className="w-4 h-4" />
             Business rules
           </TabsTrigger>
+          <TabsTrigger value="accounts" className="society-settings-tab">
+            <Wallet className="w-4 h-4" />
+            Ledger accounts
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="branding" className="society-settings-content">
@@ -147,6 +152,11 @@ export function SocietySettingsView() {
         <TabsContent value="rules" className="society-settings-content">
           <div className="society-settings-panel society-settings-rules">
             <TenantRulesPanel tenantId={t.id} />
+          </div>
+        </TabsContent>
+        <TabsContent value="accounts" className="society-settings-content">
+          <div className="society-settings-panel">
+            <LedgerAccountsPanel />
           </div>
         </TabsContent>
       </Tabs>
