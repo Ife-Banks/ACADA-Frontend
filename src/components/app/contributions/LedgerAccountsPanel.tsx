@@ -20,7 +20,7 @@ export function LedgerAccountsPanel() {
     onError: (cause) => setError(cause instanceof Error ? cause.message : "Could not create account."),
   });
   const toggle = useMutation({
-    mutationFn: ({ id, is_active }: { id: string; is_active: boolean }) => updateLedgerAccount(id, { is_active }),
+    mutationFn: ({ id, ...changes }: { id: string; is_active: boolean; member_visible?: boolean }) => updateLedgerAccount(id, changes),
     onSuccess: () => { setError(""); void refresh(); },
     onError: (cause) => setError(cause instanceof Error ? cause.message : "Could not update account."),
   });
