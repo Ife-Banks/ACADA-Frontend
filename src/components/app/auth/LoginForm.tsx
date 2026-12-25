@@ -29,16 +29,8 @@ import { PasswordInput } from "./PasswordInput";
 const schema = z.object({
   email: z.string().min(1, "Email is required").email("Enter a valid email address"),
   password: z.string().min(1, "Password is required"),
-  tenant_code: z.string().trim().toLowerCase(),
+  tenant_code: z.string().trim().toLowerCase().min(1, "Society code is required. Enter the short code provided by your cooperative."),
   platform_admin: z.boolean(),
-}).superRefine((values, ctx) => {
-  if (!values.platform_admin && !values.tenant_code) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["tenant_code"],
-      message: "Society code is required. Enter the short code provided by your cooperative.",
-    });
-  }
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -82,7 +74,8 @@ export function LoginForm() {
       await login({
         email: values.email,
         password: values.password,
-        tenant_code: values.platform_admin ? undefined : values.tenant_code,
+        tenant_code: values.tenant_code,
+        platform_admin: values.platform_admin,
       });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -129,9 +122,9 @@ export function LoginForm() {
         <AuthField
           label="Society code"
           error={errors.tenant_code?.message}
-          required={!platformAdmin}
+          required
           hint={platformAdmin
-            ? "Platform administrators sign in without a society code."
+            ? "Required in platform-admin mode too. Enter an active society code to continue."
             : "Required. Your cooperative's short code, e.g. acada."}
         >
           <NmInput
@@ -151,7 +144,10 @@ export function LoginForm() {
             className="mt-0.5 h-4 w-4 accent-brand-primary"
             {...register("platform_admin")}
           />
-          <span>I&apos;m a platform administrator</span>
+          <span>
+            <span className="block font-medium text-foreground">I&apos;m a platform administrator</span>
+            <span className="mt-0.5 block text-xs leading-relaxed">Select this only for a platform administrator account. The society code is still required.</span>
+          </span>
         </label>
 
         {/* Divider */}

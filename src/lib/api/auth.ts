@@ -16,7 +16,8 @@ import type {
 export interface LoginPayload {
   email: string;
   password: string;
-  tenant_code?: string;
+  tenant_code: string;
+  platform_admin: boolean;
 }
 
 export interface PasswordChangePayload {
