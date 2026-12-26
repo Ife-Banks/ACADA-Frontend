@@ -5,6 +5,8 @@
  */
 import { MemberSidebar } from "@/components/layouts/MemberSidebar";
 
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default function MemberLayout({
   children,
 }: {
@@ -17,3 +19,4 @@ export default function MemberLayout({
     </div>
   );
 }
+import type { Metadata } from "next";

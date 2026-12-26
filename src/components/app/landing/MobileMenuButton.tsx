@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { LANDING_NAV } from "./landingNav";
 
 export function MobileMenuButton() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -47,7 +49,7 @@ export function MobileMenuButton() {
         hidden={!open}
       >
           {LANDING_NAV.map(({ label, href }) => (
-            <a className="landing-mobile-link" href={href} key={href} onClick={closeMenu}>{label}</a>
+            <Link className="landing-mobile-link" href={href} key={href} onClick={() => setOpen(false)} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
           ))}
           <div className="landing-mobile-actions">
             <Link className="landing-mobile-cta" href="/login" onClick={closeMenu}>Sign in <ArrowRight className="h-4 w-4" /></Link>

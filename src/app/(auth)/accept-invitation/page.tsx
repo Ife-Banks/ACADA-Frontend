@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Accept Invitation" };
 export default function AcceptInvitationPage() {
   return (
     <div className="auth-login-page">
-      <AppHomeLink className="auth-mobile-brand" ariaLabel="CoopLedger home">
+      <AppHomeLink href="/" className="auth-mobile-brand" ariaLabel="CoopLedger landing page">
         <ProductLogo className="auth-product-logo" />
       </AppHomeLink>
 

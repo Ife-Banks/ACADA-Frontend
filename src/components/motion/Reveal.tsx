@@ -264,6 +264,7 @@ export interface RevealProps {
   /** Trigger point as a fraction of viewport height. */
   start?: number;
   className?: string;
+  id?: string;
   /** Render as a different element. */
   as?: ElementType;
   /** Participate in the parent's cascade stagger. */
@@ -285,6 +286,7 @@ export function Reveal({
   once = false,
   start = revealConfig.start,
   className = "",
+  id,
   as: Tag = "div",
   gridItem = direction === "auto",
   tilt = false,
@@ -349,6 +351,7 @@ export function Reveal({
         parallax ? " reveal-parallax" : ""
       }${className ? ` ${className}` : ""}`}
       data-reveal-variant={effectiveVariant}
+      id={id}
       data-reveal-direction={chosenDirection}
       data-reveal-item={gridItem ? "" : undefined}
       data-visible={inView ? "true" : "false"}

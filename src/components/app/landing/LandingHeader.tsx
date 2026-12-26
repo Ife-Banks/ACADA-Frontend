@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { LandingBrand } from "./LandingBrand";
 import { MobileMenuButton } from "./MobileMenuButton";
@@ -9,6 +10,7 @@ import { RollingLink } from "@/components/motion/RollingLink";
 import { useMagnetic } from "@/components/motion/useMagnetic";
 
 export function LandingHeader() {
+  const pathname = usePathname();
   const { ref, handlers } = useMagnetic<HTMLAnchorElement>();
 
   return (
@@ -17,7 +19,7 @@ export function LandingHeader() {
         <LandingBrand />
         <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
           {LANDING_NAV.map(({ label, href }) => (
-            <RollingLink key={href} href={href} className="landing-nav-link">
+            <RollingLink key={href} href={href} className="landing-nav-link" aria-current={pathname === href ? "page" : undefined}>
               {label}
             </RollingLink>
           ))}

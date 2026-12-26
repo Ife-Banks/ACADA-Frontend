@@ -18,15 +18,17 @@ export function AppHomeLink({
   children,
   className,
   ariaLabel = "CoopLedger home",
+  href: hrefOverride,
 }: {
   children: ReactNode;
   className?: string;
   ariaLabel?: string;
+  href?: string;
 }) {
   const pathname = usePathname();
   const { role, isLoading } = useAuth();
   const roleHome = role === "SOCIETY_ADMIN" ? "/executive/dashboard" : role && ROLE_HOME[role];
-  const href = roleHome || homeForPath(pathname) || (isLoading ? "/login" : "/");
+  const href = hrefOverride || roleHome || homeForPath(pathname) || (isLoading ? "/login" : "/");
 
   return (
     <Link href={href} className={className} aria-label={ariaLabel}>

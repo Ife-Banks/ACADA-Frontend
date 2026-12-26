@@ -27,7 +27,7 @@ export function AuthBrandPanel() {
       <div className="auth-brand-decoration auth-brand-decoration-bottom" aria-hidden="true" />
       <div className="auth-brand-grid" aria-hidden="true" />
 
-      <AppHomeLink className="auth-brand-lockup" ariaLabel="CoopLedger home">
+      <AppHomeLink href="/" className="auth-brand-lockup" ariaLabel="CoopLedger landing page">
         <span className="auth-brand-mark"><ProductMark size={36} /></span>
         <span>CoopLedger <small>COOPERATIVE</small></span>
       </AppHomeLink>

@@ -23,7 +23,16 @@ import { ROLE_HOME, canRoleAccessPath } from "@/lib/roles";
  * re-checks the caller's role and permission server-side.
  */
 
-const PUBLIC_PATHS = ["/", "/login", "/accept-invitation"];
+const PUBLIC_PATHS = [
+  "/",
+  "/features",
+  "/how-it-works",
+  "/use-cases",
+  "/login",
+  "/accept-invitation",
+  "/robots.txt",
+  "/sitemap.xml",
+];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -6,6 +6,8 @@
 import { SocietyPortalSidebar } from "@/components/layouts/SocietyPortalSidebar";
 import { OnboardingGate } from "@/components/app/onboarding/OnboardingGate";
 
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default function ExecutiveLayout({
   children,
 }: {
@@ -21,3 +23,4 @@ export default function ExecutiveLayout({
     </div>
   );
 }
+import type { Metadata } from "next";

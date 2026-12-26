@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Sign In" };
 export default function LoginPage() {
   return (
     <div className="auth-login-page">
-      <AppHomeLink className="auth-mobile-brand" ariaLabel="CoopLedger home">
+      <AppHomeLink href="/" className="auth-mobile-brand" ariaLabel="CoopLedger landing page">
         <ProductLogo className="auth-product-logo" />
       </AppHomeLink>
 

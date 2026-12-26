@@ -15,12 +15,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://acada-gamma.vercel.app"),
   title: {
     default: "CoopLedger",
     template: "%s | CoopLedger",
   },
   description:
-    "Cooperative Society Management Platform — contributions, loans, and deduction schedules.",
+    "Manage cooperative contributions, loan applications, payroll deduction schedules, member ledgers, and society operations with CoopLedger.",
+  openGraph: {
+    type: "website",
+    siteName: "CoopLedger",
+    title: "CoopLedger — Cooperative records, made clearer",
+    description: "Keep cooperative contributions, loan activity, payroll schedules, and member records organized in one place.",
+  },
 };
 
 export default function RootLayout({

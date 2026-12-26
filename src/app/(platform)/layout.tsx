@@ -4,6 +4,8 @@
  */
 import { PlatformSidebar } from "@/components/layouts/PlatformSidebar";
 
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default function PlatformLayout({
   children,
 }: {
@@ -18,3 +20,4 @@ export default function PlatformLayout({
     </div>
   );
 }
+import type { Metadata } from "next";

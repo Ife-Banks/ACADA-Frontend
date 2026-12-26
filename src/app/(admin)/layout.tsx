@@ -7,6 +7,8 @@
 import { AdminSidebar } from "@/components/layouts/AdminSidebar";
 import { OnboardingGate } from "@/components/app/onboarding/OnboardingGate";
 
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default function AdminLayout({
   children,
 }: {
@@ -22,3 +24,4 @@ export default function AdminLayout({
     </div>
   );
 }
+import type { Metadata } from "next";
