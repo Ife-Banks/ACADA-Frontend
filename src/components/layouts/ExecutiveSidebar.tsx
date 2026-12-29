@@ -29,6 +29,7 @@ interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  isPortalSwitch?: boolean;
   /** The roles that may open this screen. */
   roles: UserRole[];
 }
@@ -57,7 +58,7 @@ const NAV: NavItem[] = [
   // own contributions without leaving the executive portal.
   { label: "My Contributions", href: "/executive/contributions", icon: PiggyBank, roles: MEMBER_SELF_SERVICE },
   { label: "Payment reports", href: "/executive/contribution-claims", icon: ClipboardCheck, roles: EXECUTIVE },
-  { label: "Member self-service", href: "/member/dashboard", icon: UserRound, roles: MEMBER_SELF_SERVICE },
+  { label: "Member self-service", href: "/member/dashboard", icon: UserRound, isPortalSwitch: true, roles: MEMBER_SELF_SERVICE },
 ];
 
 export function ExecutiveSidebar() {
@@ -77,12 +78,13 @@ export function ExecutiveSidebar() {
       <SidebarBrand />
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
-        {nav.map(({ label, href, icon: Icon }) => (
+        {nav.map(({ label, href, icon: Icon, isPortalSwitch }) => (
           <Link
             key={href}
             href={href}
             className={cn(
               "roll-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+              isPortalSwitch && "portal-switch-link",
               pathname.startsWith(href)
                 ? "bg-sidebar-active-bg text-sidebar-active-fg"
                 : "text-sidebar-fg hover:bg-sidebar-hover-bg"
