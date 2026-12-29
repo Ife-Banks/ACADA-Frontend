@@ -25,6 +25,7 @@ import { NmDialog } from "@/components/app/shared/NmDialog";
 import { NmErrorBanner } from "@/components/app/shared/NmField";
 import { useLoanApplication, useMyLoanApplications } from "@/hooks/useLoans";
 import { ApiError } from "@/lib/api/client";
+import type { LoanApplicationDetail } from "@/lib/types";
 import { LoanApplicationStatusBadge, GuarantorStatusBadge } from "./LoanBadges";
 import { PayslipButton } from "./PayslipButton";
 import { cn } from "@/lib/utils";

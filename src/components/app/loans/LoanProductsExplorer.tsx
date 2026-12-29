@@ -455,42 +455,44 @@ export function LoanProductsExplorer() {
             </p>
           </div>
         ) : (
-          <div className="loan-products-mobile-list">
-            {filtered.map((product) => (
-              <MobileProductCard
-                key={product.id}
-                product={product}
-                onEdit={(value) => setEditing(value)}
-                onToggle={(value) => setToggleTarget(value)}
-              />
-            ))}
-          </div>
-          <div className="loan-products-table-wrap overflow-x-auto">
-            <table className="w-full min-w-[720px]">
-              <thead>
-                <tr className="text-left border-b border-border/60">
-                  {["Product", "Rate", "Max amount", "Term", "Guarantors", "Status", "Actions"].map((h) => (
-                    <th
-                      key={h}
-                      className="pb-2.5 pr-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap"
-                    >
-                      {h}
-                    </th>
+          <>
+            <div className="loan-products-mobile-list">
+              {filtered.map((product) => (
+                <MobileProductCard
+                  key={product.id}
+                  product={product}
+                  onEdit={(value) => setEditing(value)}
+                  onToggle={(value) => setToggleTarget(value)}
+                />
+              ))}
+            </div>
+            <div className="loan-products-table-wrap overflow-x-auto">
+              <table className="w-full min-w-[720px]">
+                <thead>
+                  <tr className="text-left border-b border-border/60">
+                    {["Product", "Rate", "Max amount", "Term", "Guarantors", "Status", "Actions"].map((h) => (
+                      <th
+                        key={h}
+                        className="pb-2.5 pr-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap"
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/40">
+                  {filtered.map((p) => (
+                    <ProductRow
+                      key={p.id}
+                      product={p}
+                      onEdit={(product) => setEditing(product)}
+                      onToggle={(product) => setToggleTarget(product)}
+                    />
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/40">
-                {filtered.map((p) => (
-                  <ProductRow
-                    key={p.id}
-                    product={p}
-                    onEdit={(product) => setEditing(product)}
-                    onToggle={(product) => setToggleTarget(product)}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
