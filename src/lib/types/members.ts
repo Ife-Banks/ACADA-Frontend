@@ -19,6 +19,7 @@ export interface MemberProfile {
   bank_name: string;
   bank_account_no: string;
   joined_at: string | null;
+  contribution_start_date: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -95,3 +96,9 @@ export interface CreateMemberPayload {
   designation?: string;
   contribution_start_mode?: "society_default" | "joining_month" | "next_month";
 }
+
+export type UpdateMemberPayload = Partial<
+  Pick<MemberUser, "first_name" | "last_name" | "email" | "phone">
+> & {
+  profile?: Partial<MemberProfile>;
+};

@@ -7,6 +7,7 @@ import type {
   Member,
   CreateMemberPayload,
   MemberProfile,
+  UpdateMemberPayload,
   GuarantorCandidate,
   PaginatedResponse,
   PaginationParams,
@@ -98,6 +99,10 @@ export async function getPendingMembers() {
 
 export async function getMemberProfile(id: string) {
   return api.get<MemberProfile>(`/members/${id}/profile/`);
+}
+
+export async function updateMember(id: string, payload: UpdateMemberPayload) {
+  return api.patch<Member>(`/members/${id}/`, payload);
 }
 
 export async function updateMemberProfile(id: string, payload: Partial<MemberProfile>) {

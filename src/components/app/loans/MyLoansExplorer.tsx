@@ -5,7 +5,7 @@
  * application flow, and active loans with repayment schedules.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CalendarClock,
   ChevronDown,
@@ -193,6 +193,10 @@ export function MyLoansExplorer() {
     productId: undefined,
     maxAmount: undefined,
   });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab") === "guarantees") setTab("guarantees");
+  }, []);
 
   const { data, isLoading, isError, error, refetch } = useActiveLoans(page, PAGE_SIZE);
   const { data: guaranteeRequests } = useGuarantorRequests();

@@ -11,6 +11,8 @@ import {
   Share2,
   LogOut,
   BookOpen,
+  ArrowLeftRight,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RollLabel } from "@/components/motion/RollLabel";
@@ -19,7 +21,14 @@ import { SidebarBrand } from "./SidebarBrand";
 import { SidebarUserFooter } from "./SidebarUserFooter";
 import { PortalMobileNav } from "./PortalMobileNav";
 
-const NAV = [
+interface MemberNavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  isPortalSwitch?: boolean;
+}
+
+const NAV: MemberNavItem[] = [
   { label: "Dashboard",     href: "/member/dashboard",     icon: LayoutDashboard },
   { label: "Contributions", href: "/member/contributions", icon: PiggyBank },
   { label: "My Shares",     href: "/member/shares",        icon: Share2 },
@@ -39,20 +48,30 @@ export function MemberSidebar() {
      role the person actually holds, rather than calling every one of them
      a member. */
   const subtitle = role ? role.replace(/_/g, " ") : "MEMBER";
+  const hasOfficerPortal = role === "COMMITTEE_MEMBER" || role === "EXECUTIVE" || role === "SOCIETY_ADMIN";
+  const portalLabel = role === "SOCIETY_ADMIN" ? "Society admin portal" : "Executive portal";
+  const portalHref = role === "SOCIETY_ADMIN" ? "/admin/members" : "/executive/dashboard";
+  const nav: MemberNavItem[] = hasOfficerPortal
+    ? [
+        { label: portalLabel, href: portalHref, icon: ArrowLeftRight, isPortalSwitch: true },
+        ...NAV,
+      ]
+    : NAV;
 
   return (
     <div className="portal-nav-column">
-      <PortalMobileNav items={NAV} subtitle={subtitle} />
+      <PortalMobileNav items={nav} subtitle={subtitle} />
       <aside className="hidden lg:flex flex-col w-64 min-h-screen bg-sidebar-bg text-sidebar-fg shrink-0">
         <SidebarBrand />
 
         <nav className="flex-1 px-3 py-4 space-y-0.5">
-          {NAV.map(({ label, href, icon: Icon }) => (
+          {nav.map(({ label, href, icon: Icon, isPortalSwitch }) => (
             <Link
               key={href}
               href={href}
               className={cn(
-                "roll-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+              "roll-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+              isPortalSwitch && "portal-switch-link",
                 pathname.startsWith(href)
                   ? "bg-sidebar-active-bg text-sidebar-active-fg"
                   : "text-sidebar-fg hover:bg-sidebar-hover-bg"

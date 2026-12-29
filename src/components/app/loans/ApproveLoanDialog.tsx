@@ -110,7 +110,8 @@ export function ApproveLoanDialog({ open, onClose, application }: Props) {
     mutationFn: () =>
       decideLoanApplication(application!.id, {
         decision: decision!,
-        comments: comments || undefined,
+        reason: decision === "reject" ? comments.trim() : undefined,
+        comments: decision === "approve" ? comments.trim() || undefined : undefined,
       }),
     onSuccess: () => {
       toast.success(
@@ -162,6 +163,7 @@ export function ApproveLoanDialog({ open, onClose, application }: Props) {
       onConfirm={() => mutate()}
       loading={isPending}
       variant={decision === "reject" ? "danger" : "primary"}
+      confirmDisabled={decision === "reject" && comments.trim().length < 10}
       hideFooter={false}
     >
       <div className="flex flex-col gap-5">
@@ -274,18 +276,21 @@ export function ApproveLoanDialog({ open, onClose, application }: Props) {
         {decision && (
           <NmField
             label={decision === "reject" ? "Rejection reason" : "Comments (optional)"}
-            hint={decision === "reject" ? "Saved on the application and shown to the member." : undefined}
+            hint={decision === "reject" ? "Explain the specific issue and, where possible, what the member can do next. This is shown to the member." : undefined}
           >
             <NmTextarea
               placeholder={
                 decision === "reject"
-                  ? "Explain why the application is being rejected…"
+                  ? "For example: Your requested amount is above the current limit of ₦60,000. You can apply for a lower amount."
                   : "Any notes for the record…"
               }
               value={comments}
               onChange={(e) => setComments(e.target.value)}
               rows={3}
             />
+            {decision === "reject" && comments.trim().length > 0 && comments.trim().length < 10 && (
+              <p className="mt-1 text-xs text-destructive">Please enter at least 10 characters so the member understands the decision.</p>
+            )}
           </NmField>
         )}
 

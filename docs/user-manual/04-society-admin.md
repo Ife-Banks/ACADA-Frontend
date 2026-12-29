@@ -114,9 +114,12 @@ run payroll deductions.
 
 Three actions, in the header:
 
-#### **Edit profile**
+#### **Edit member**
 
-A sheet over the member's employment, payroll and bank details:
+A sheet for correcting personal and society-specific details. Personal fields
+include first name, last name, email and phone. Email is the account's sign-in
+identity and is shared across societies, so changing it changes the address the
+member uses to sign in everywhere. The society-specific fields include:
 
 | Field | Notes |
 |---|---|

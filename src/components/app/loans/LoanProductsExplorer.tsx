@@ -8,6 +8,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  ChevronDown,
   Loader2,
   MoreHorizontal,
   Pencil,
@@ -44,6 +45,42 @@ const FILTERS: { value: StatusFilter; label: string }[] = [
 
 const money = (v: string | number) =>
   `₦${Number(v).toLocaleString("en-NG")}`;
+
+function ProductActions({
+  product,
+  onEdit,
+  onToggle,
+}: {
+  product: LoanProduct;
+  onEdit: (product: LoanProduct) => void;
+  onToggle: (product: LoanProduct) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        onClick={(e) => e.stopPropagation()}
+        className="loan-product-actions inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors hover:text-foreground"
+        aria-label={`Actions for ${product.name}`}
+      >
+        <MoreHorizontal className="w-4 h-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => onEdit(product)}>
+          <Pencil className="size-4" />
+          Edit product
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant={product.is_active ? "destructive" : undefined}
+          onClick={() => onToggle(product)}
+        >
+          <Power className="size-4" />
+          {product.is_active ? "Deactivate" : "Activate"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 /* ─── Stat tile ─────────────────────────────────────────────────── */
 
@@ -142,37 +179,7 @@ function ProductRow({
           </span>
         </td>
         <td className="py-3.5 pl-2 text-right">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              onClick={(e) => e.stopPropagation()}
-              className="loan-product-actions inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors hover:text-foreground"
-              aria-label={`Actions for ${product.name}`}
-            >
-              <MoreHorizontal className="w-4 h-4" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit(product);
-                }}
-              >
-                <Pencil className="size-4" />
-                Edit product
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant={product.is_active ? "destructive" : undefined}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggle(product);
-                }}
-              >
-                <Power className="size-4" />
-                {product.is_active ? "Deactivate" : "Activate"}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ProductActions product={product} onEdit={onEdit} onToggle={onToggle} />
         </td>
       </tr>
       {open && (
@@ -201,6 +208,75 @@ function ProductRow({
         </tr>
       )}
     </>
+  );
+}
+
+function MobileProductCard({
+  product,
+  onEdit,
+  onToggle,
+}: {
+  product: LoanProduct;
+  onEdit: (product: LoanProduct) => void;
+  onToggle: (product: LoanProduct) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const details = [
+    { label: "Description", value: product.description || "No description provided" },
+    { label: "Interest basis", value: product.interest_method === "reducing" ? "Reducing balance (amortised)" : "Flat (simple) interest" },
+    { label: "Maximum multiplier", value: `${product.max_multiplier}× contributions` },
+    { label: "Auto-approval limit", value: money(product.auto_approval_threshold) },
+    { label: "Minimum membership", value: `${product.min_membership_months} months` },
+    { label: "Minimum contributions", value: `${product.min_contribution_months} months` },
+    { label: "Created", value: new Date(product.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) },
+  ];
+
+  return (
+    <article className="loan-product-mobile-card">
+      <div className="loan-product-mobile-heading">
+        <div className="loan-product-mobile-identity">
+          <div className="loan-product-mark">
+            <span className="font-bold text-sm">{product.name.charAt(0).toUpperCase()}</span>
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-foreground break-words">{product.name}</h3>
+            {product.description && <p className="mt-0.5 text-xs text-muted-foreground break-words">{product.description}</p>}
+          </div>
+        </div>
+        <ProductActions product={product} onEdit={onEdit} onToggle={onToggle} />
+      </div>
+
+      <dl className="loan-product-mobile-grid">
+        <div><dt>Rate</dt><dd>{product.interest_rate}% <span>{product.interest_method === "reducing" ? "reducing" : "flat"}</span></dd></div>
+        <div><dt>Maximum amount</dt><dd>{product.max_amount ? money(product.max_amount) : "No limit"}</dd></div>
+        <div><dt>Term</dt><dd>{product.min_term_months}–{product.max_term_months} months</dd></div>
+        <div><dt>Guarantors</dt><dd>{product.guarantor_required_count}</dd></div>
+        <div>
+          <dt>Status</dt>
+          <dd><span className={cn("loan-product-mobile-status", product.is_active ? "is-active" : "is-inactive")}>{product.is_active ? "Active" : "Inactive"}</span></dd>
+        </div>
+      </dl>
+
+      <button
+        type="button"
+        className="loan-product-mobile-more"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {open ? "Hide product details" : "More product details"}
+        <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <dl className="loan-product-mobile-details">
+          {details.map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </article>
   );
 }
 
@@ -379,7 +455,17 @@ export function LoanProductsExplorer() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="loan-products-mobile-list">
+            {filtered.map((product) => (
+              <MobileProductCard
+                key={product.id}
+                product={product}
+                onEdit={(value) => setEditing(value)}
+                onToggle={(value) => setToggleTarget(value)}
+              />
+            ))}
+          </div>
+          <div className="loan-products-table-wrap overflow-x-auto">
             <table className="w-full min-w-[720px]">
               <thead>
                 <tr className="text-left border-b border-border/60">

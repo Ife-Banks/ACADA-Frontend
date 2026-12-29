@@ -71,7 +71,7 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="w-8 h-8 rounded-lg bg-brand-primary/8 flex items-center justify-center shrink-0">
+      <div className="w-9 h-9 rounded-xl border border-border bg-muted/40 flex items-center justify-center shrink-0">
         <Icon className="w-4 h-4 text-brand-primary" />
       </div>
       <div className="min-w-0">
@@ -99,12 +99,12 @@ function Card({
 }) {
   return (
     <div
-      className={cn("nm-raised-lg rounded-3xl p-6 flex flex-col gap-5", className)}
+      className={cn("rounded-2xl border border-border bg-card shadow-sm p-5 sm:p-6 flex flex-col gap-5", className)}
       style={{ animation: "var(--animate-fade-up)", animationDelay: "120ms" }}
     >
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-brand-primary/8 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl border border-border bg-muted/40 flex items-center justify-center">
             <Icon className="w-4 h-4 text-brand-primary" />
           </div>
           <h3 className="text-sm font-bold text-foreground">{title}</h3>
@@ -158,7 +158,7 @@ export function MemberDetailView({
 
       {/* ── Header ── */}
       {!memberData ? (
-        <div className="nm-raised-lg rounded-3xl p-6 flex items-center gap-4">
+        <div className="rounded-2xl border border-border bg-card shadow-sm p-5 sm:p-6 flex items-center gap-4">
           <Skeleton className="h-16 w-16 rounded-full" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-5 w-1/3" />
@@ -167,7 +167,7 @@ export function MemberDetailView({
         </div>
       ) : (
         <div
-          className="nm-raised-lg rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center gap-4"
+          className="rounded-2xl border border-border bg-card shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4"
           style={{ animation: "var(--animate-fade-up)" }}
         >
           <Avatar className="h-16 w-16 shrink-0">
@@ -176,29 +176,31 @@ export function MemberDetailView({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold text-foreground truncate">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground mb-1">Member record</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-foreground truncate">
               {memberData.user.full_name}
             </h2>
             <p className="text-sm text-muted-foreground truncate">{memberData.user.email}</p>
-            <div className="flex flex-wrap gap-2 mt-2.5">
+            <div className="flex flex-wrap gap-2 mt-3">
               <RoleBadge role={memberData.role.code} />
               <StatusBadge status={memberData.membership_status} />
             </div>
           </div>
           {canManage && (
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-3 sm:flex sm:flex-wrap items-stretch gap-2 shrink-0 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setEditProfileOpen(true)}
-                className="nm-chip inline-flex items-center gap-2 rounded-xl text-sm font-semibold px-4 py-2.5 hover:text-foreground transition-colors"
+                disabled={profile.isLoading || profile.isError}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-primary/20 bg-brand-primary/5 text-brand-primary text-sm font-semibold px-3 py-2.5 hover:bg-brand-primary/10 disabled:opacity-50 transition-colors sm:whitespace-nowrap"
               >
                 <PencilLine className="w-4 h-4" />
-                Edit profile
+                Edit member
               </button>
               <button
                 type="button"
                 onClick={() => setRoleMember(memberData)}
-                className="nm-btn-primary inline-flex items-center gap-2 rounded-xl bg-brand-primary text-white text-sm font-semibold px-4 py-2.5 hover:bg-brand-primary-hover transition-colors duration-200"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary text-white text-sm font-semibold px-3 py-2.5 hover:bg-brand-primary-hover transition-colors duration-200 sm:whitespace-nowrap"
               >
                 <ShieldCheck className="w-4 h-4" />
                 Change role
@@ -206,7 +208,7 @@ export function MemberDetailView({
               <button
                 type="button"
                 onClick={() => setStatusMember(memberData)}
-                className="nm-chip inline-flex items-center gap-2 rounded-xl text-sm font-semibold px-4 py-2.5 hover:text-foreground transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background text-foreground text-sm font-semibold px-3 py-2.5 hover:bg-muted/60 transition-colors sm:whitespace-nowrap"
               >
                 <UserCog className="w-4 h-4" />
                 Status
@@ -217,13 +219,11 @@ export function MemberDetailView({
       )}
 
       {/* ── Two-column body ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)] gap-5 sm:gap-6 items-start">
         {/* Identity + contact */}
         <Card
           title="Member details"
           icon={Layers}
-          className="lg:col-span-2"
-          action={<CalendarDays className="w-4 h-4 text-muted-foreground" />}
         >
           {member.isLoading ? (
             <SkeletonList />
@@ -254,7 +254,7 @@ export function MemberDetailView({
                 />
               </div>
 
-              <div className="nm-inset rounded-2xl p-4 mt-2 flex flex-col gap-4">
+              <div className="rounded-xl border border-border bg-muted/25 p-4 mt-2 flex flex-col gap-4">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                   Emergency & payroll (if provided)
                 </p>
@@ -286,6 +286,11 @@ export function MemberDetailView({
                     icon={CalendarDays}
                     label="Started with society"
                     value={formatDate(profileData?.joined_at)}
+                  />
+                  <DetailRow
+                    icon={CalendarDays}
+                    label="Contribution start"
+                    value={formatDate(profileData?.contribution_start_date)}
                   />
                 </div>
               </div>
@@ -346,13 +351,15 @@ export function MemberDetailView({
           />
         </>
       )}
-      <EditMemberProfileSheet
-        open={editProfileOpen}
-        onClose={() => setEditProfileOpen(false)}
-        memberId={memberId}
-        profile={profileData ?? null}
-        memberName={memberData?.user.full_name ?? "This member"}
-      />
+      {canManage && memberData && (
+        <EditMemberProfileSheet
+          open={editProfileOpen}
+          onClose={() => setEditProfileOpen(false)}
+          memberId={memberId}
+          profile={profileData ?? null}
+          member={memberData}
+        />
+      )}
     </div>
   );
 }

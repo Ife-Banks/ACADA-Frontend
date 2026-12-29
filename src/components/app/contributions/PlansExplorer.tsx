@@ -92,6 +92,100 @@ function Stat({
   );
 }
 
+function PlanActions({
+  plan,
+  onEdit,
+  onMakeDefault,
+  onEnd,
+}: {
+  plan: ContributionPlan;
+  onEdit: (plan: ContributionPlan) => void;
+  onMakeDefault: (plan: ContributionPlan) => void;
+  onEnd: (plan: ContributionPlan) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className="plans-actions inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors hover:text-foreground"
+        aria-label={`Actions for ${plan.plan_name}`}
+      >
+        <MoreHorizontal className="w-4 h-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="plans-action-menu" align="end" side="bottom">
+        <DropdownMenuItem onClick={() => onEdit(plan)}>
+          <Pencil className="size-4" />
+          Edit plan
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={plan.is_default || !plan.is_active || !!plan.effective_to}
+          onClick={() => onMakeDefault(plan)}
+        >
+          <Star className="size-4" />
+          Make default
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={!plan.is_active}
+          onClick={() => onEnd(plan)}
+        >
+          <PowerOff className="size-4" />
+          End plan
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function MobilePlanCard({
+  plan,
+  isExecutiveOrAbove,
+  onEdit,
+  onMakeDefault,
+  onEnd,
+}: {
+  plan: ContributionPlan;
+  isExecutiveOrAbove: boolean;
+  onEdit: (plan: ContributionPlan) => void;
+  onMakeDefault: (plan: ContributionPlan) => void;
+  onEnd: (plan: ContributionPlan) => void;
+}) {
+  return (
+    <article className="plans-mobile-card">
+      <header className="plans-mobile-card-heading">
+        <div className="min-w-0">
+          <h3>{plan.plan_name}</h3>
+          {plan.description && <p>{plan.description}</p>}
+        </div>
+        {isExecutiveOrAbove && (
+          <PlanActions
+            plan={plan}
+            onEdit={onEdit}
+            onMakeDefault={onMakeDefault}
+            onEnd={onEnd}
+          />
+        )}
+      </header>
+      <dl className="plans-mobile-card-grid">
+        <div><dt>Monthly amount</dt><dd>{money(plan.amount_fixed)}</dd></div>
+        <div><dt>Extra contributions</dt><dd>{plan.allows_extra ? "Allowed" : "Not allowed"}</dd></div>
+        <div>
+          <dt>Default plan</dt>
+          <dd>{plan.is_default ? <span className="plans-mobile-default"><Star /> Default</span> : "No"}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd><span className={`plans-mobile-status ${plan.is_active ? "is-active" : "is-inactive"}`}>{plan.is_active ? "Active" : "Inactive"}</span></dd>
+        </div>
+        <div className="plans-mobile-effective">
+          <dt>Effective period</dt>
+          <dd>{formatDate(plan.effective_from)} to {plan.effective_to ? formatDate(plan.effective_to) : "Open"}</dd>
+        </div>
+      </dl>
+    </article>
+  );
+}
+
 export function PlansExplorer() {
   const { isExecutiveOrAbove } = useAuth();
   const queryClient = useQueryClient();
@@ -273,6 +367,20 @@ export function PlansExplorer() {
               </div>
             </div>
           ) : (
+            <>
+            <div className="plans-mobile-list">
+              {rows.map((plan) => (
+                <MobilePlanCard
+                  key={plan.id}
+                  plan={plan}
+                  isExecutiveOrAbove={isExecutiveOrAbove}
+                  onEdit={setEditing}
+                  onMakeDefault={(value) => makeDefault.mutate(value)}
+                  onEnd={setEnding}
+                />
+              ))}
+            </div>
+            <div className="plans-table-wrap">
             <Table className="plans-table">
               <TableHeader>
                 <TableRow>
@@ -333,38 +441,12 @@ export function PlansExplorer() {
                     </TableCell>
                     <TableCell className="text-right">
                       {isExecutiveOrAbove ? (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            className="plans-actions inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors hover:text-foreground"
-                            aria-label={`Actions for ${p.plan_name}`}
-                          >
-                            <MoreHorizontal className="w-4 h-4" />
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => setEditing(p)}>
-                              <Pencil className="size-4" />
-                              Edit plan
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              disabled={
-                                p.is_default || !p.is_active || !!p.effective_to
-                              }
-                              onClick={() => makeDefault.mutate(p)}
-                            >
-                              <Star className="size-4" />
-                              Make default
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              variant="destructive"
-                              disabled={!p.is_active}
-                              onClick={() => setEnding(p)}
-                            >
-                              <PowerOff className="size-4" />
-                              End plan
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <PlanActions
+                          plan={p}
+                          onEdit={setEditing}
+                          onMakeDefault={(value) => makeDefault.mutate(value)}
+                          onEnd={setEnding}
+                        />
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
@@ -373,6 +455,8 @@ export function PlansExplorer() {
                 ))}
               </TableBody>
             </Table>
+            </div>
+            </>
           )}
         </div>
 

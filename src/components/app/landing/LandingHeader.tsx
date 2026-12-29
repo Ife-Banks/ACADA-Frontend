@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { LandingBrand } from "./LandingBrand";
+import { CreateAccountCTA } from "./CreateAccountCTA";
 import { MobileMenuButton } from "./MobileMenuButton";
 import { LANDING_NAV } from "./landingNav";
 import { RollingLink } from "@/components/motion/RollingLink";
@@ -24,7 +25,8 @@ export function LandingHeader() {
             </RollingLink>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <CreateAccountCTA />
           <Link
             ref={ref}
             className="landing-header-cta hidden md:inline-flex"

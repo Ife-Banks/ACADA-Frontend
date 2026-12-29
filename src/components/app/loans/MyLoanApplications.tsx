@@ -11,7 +11,7 @@
  */
 
 import { useState } from "react";
-import { ChevronRight, FileCheck2 } from "lucide-react";
+import { AlertCircle, ChevronRight, FileCheck2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -32,6 +32,62 @@ import { cn } from "@/lib/utils";
 const PAGE_SIZE = 10;
 
 const money = (v: string) => `₦${Number(v).toLocaleString("en-NG")}`;
+
+const RULE_LABELS: Record<string, string> = {
+  membership_duration: "Membership length",
+  contribution_history: "Contribution history",
+  shareholding: "Shareholding requirement",
+  outstanding_loans: "Existing loan status",
+  amount_limit: "Requested amount",
+  guarantors: "Guarantor confirmations",
+};
+
+function explainFailedRule(rule: NonNullable<LoanApplicationDetail["rule_evaluation"]>["rules"][number]) {
+  const details = rule.details;
+  switch (rule.rule_name) {
+    case "membership_duration": {
+      const actual = Number(details.actual_months ?? 0);
+      const required = Number(details.required_months ?? 0);
+      return rule.message.toLowerCase().includes("no active membership")
+        ? "We could not find an active membership for your account. Please contact your society administrator."
+        : `Your membership is ${actual} month${actual === 1 ? "" : "s"} old. This product requires at least ${required} month${required === 1 ? "" : "s"} of membership.`;
+    }
+    case "contribution_history": {
+      const paid = Number(details.confirmed_months ?? 0);
+      const required = Number(details.required_months ?? 0);
+      const minimumPaid = details.minimum_paid_periods == null ? null : Number(details.minimum_paid_periods);
+      const percentage = details.minimum_paid_percentage == null ? null : Number(details.minimum_paid_percentage);
+      const actualPercentage = details.paid_percentage == null ? null : Number(details.paid_percentage);
+      const reasons = required > 0
+        ? [`Your record has ${paid} consecutive fully paid contribution period${paid === 1 ? "" : "s"}; this product requires ${required}.`]
+        : [];
+      if (minimumPaid != null && paid < minimumPaid) reasons.push(`At least ${minimumPaid} paid period${minimumPaid === 1 ? "" : "s"} are also required.`);
+      if (percentage != null && (actualPercentage ?? 0) < percentage) reasons.push(actualPercentage == null ? `There are no contribution periods available to check the ${percentage}% payment requirement.` : `Your paid contribution rate is ${actualPercentage.toFixed(0)}%; this product requires ${percentage}%.`);
+      return reasons.join(" ");
+    }
+    case "shareholding":
+      return `You have paid for ${Number(details.paid_units ?? 0)} share unit${Number(details.paid_units ?? 0) === 1 ? "" : "s"}; this product requires ${Number(details.required_units ?? 0)}.`;
+    case "outstanding_loans":
+      return "A defaulted loan is still recorded on your account. Please contact your society administrator to discuss resolving it.";
+    case "amount_limit": {
+      const requested = Number(details.requested ?? 0);
+      const minimum = details.minimum == null ? null : Number(details.minimum);
+      const maximum = Number(details.max_borrowable ?? 0);
+      if (minimum != null && requested < minimum) return `The amount you requested is below this product’s minimum of ${money(String(minimum))}.`;
+      return `The amount you requested (${money(String(requested))}) is above your current borrowing limit of ${money(String(maximum))}. Try a lower amount or ask your society administrator how the limit is calculated.`;
+    }
+    case "guarantors": {
+      const required = Number(details.required_count ?? 0);
+      const confirmed = Number(details.valid_count ?? details.confirmed_count ?? 0);
+      const declined = Number(details.declined_count ?? 0);
+      return declined > 0
+        ? `${declined} guarantor${declined === 1 ? "" : "s"} declined. You need ${required} eligible guarantor confirmation${required === 1 ? "" : "s"}; ${confirmed} currently count${confirmed === 1 ? "s" : ""}.`
+        : `${confirmed} of the ${required} required guarantor${required === 1 ? "" : "s"} confirmed. The required number had not confirmed when the application was reviewed.`;
+    }
+    default:
+      return rule.message.replace(/^[✓✗]\s*/, "");
+  }
+}
 
 function formatDate(value?: string | null) {
   if (!value) return "—";
@@ -116,15 +172,33 @@ function ApplicationDetailDialog({
             </div>
           )}
 
-          {data.rejection_reason && (
-            <div className="rounded-xl p-3 nm-raised border-l-4 border-destructive">
-              <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
-                Rejection reason
-              </p>
-              <p className="text-xs text-foreground mt-1 leading-relaxed">
-                {data.rejection_reason}
-              </p>
-            </div>
+          {data.status === "rejected" && (
+            <section className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4" aria-labelledby="loan-rejection-heading">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                  <AlertCircle className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 id="loan-rejection-heading" className="text-sm font-semibold text-foreground">Why this application was declined</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">The application did not meet the following requirement{data.rule_evaluation?.rules.filter((rule) => !rule.passed).length === 1 ? "" : "s"} at the time it was reviewed.</p>
+                </div>
+              </div>
+              {data.rule_evaluation && !data.rule_evaluation.eligible && data.rejection_reason === data.rule_evaluation.message ? (
+                <ul className="mt-3 space-y-2" aria-label="Requirements not met">
+                  {data.rule_evaluation.rules.filter((rule) => !rule.passed).map((rule) => (
+                    <li key={rule.rule_name} className="rounded-xl bg-surface px-3 py-2.5">
+                      <p className="text-xs font-semibold text-foreground">{RULE_LABELS[rule.rule_name] ?? rule.rule_name.replace(/_/g, " ")}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{explainFailedRule(rule)}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 rounded-xl bg-surface px-3 py-2.5 text-xs leading-relaxed text-foreground">
+                  {data.rejection_reason || "The application was declined. Please contact your society administrator for the reason and next steps."}
+                </p>
+              )}
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">If you believe this information is incorrect, or need help understanding what to do next, contact your society administrator.</p>
+            </section>
           )}
 
           <div>

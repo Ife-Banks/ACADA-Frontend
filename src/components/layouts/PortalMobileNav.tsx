@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, LogOut, Menu, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import { AppHomeLink } from "./AppHomeLink";
@@ -13,6 +13,7 @@ interface PortalNavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  isPortalSwitch?: boolean;
 }
 
 export function PortalMobileNav({ items, subtitle }: { items: PortalNavItem[]; subtitle: string }) {
@@ -39,7 +40,23 @@ export function PortalMobileNav({ items, subtitle }: { items: PortalNavItem[]; s
       </div>
       {open && (
         <nav className="portal-mobile-menu" aria-label={`${subtitle} navigation`}>
-          {items.map(({ label, href, icon: Icon }) => (
+          {items.filter((item) => item.isPortalSwitch).map(({ label, href, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className="portal-mobile-switch"
+              aria-label={`Open ${label}`}
+            >
+              <span className="portal-mobile-switch-icon"><Icon aria-hidden="true" /></span>
+              <span className="portal-mobile-switch-copy">
+                <small>SWITCH PORTAL</small>
+                <strong>{label}</strong>
+              </span>
+              <ArrowRight className="portal-mobile-switch-arrow" aria-hidden="true" />
+            </Link>
+          ))}
+          {items.filter((item) => !item.isPortalSwitch).map(({ label, href, icon: Icon }) => (
             <Link
               key={href}
               href={href}
