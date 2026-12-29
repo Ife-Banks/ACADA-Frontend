@@ -33,6 +33,7 @@ const schema = z.object({
   timezone: z.string().trim().min(1, "Enter a timezone"),
   locale: z.string().trim().min(2, "Enter a locale"),
   financial_year_start_month: z.string().regex(/^(1[0-2]|[1-9])$/, "Pick a month"),
+  new_member_contribution_start: z.enum(["joining_month", "next_month"]),
   notification_policy: z
     .string()
     .trim()
@@ -74,6 +75,7 @@ export function TenantSettingsForm({ tenantId, settings }: Props) {
       timezone: "Africa/Lagos",
       locale: "en-NG",
       financial_year_start_month: "1",
+      new_member_contribution_start: "joining_month",
       notification_policy: "{}",
     },
   });
@@ -86,6 +88,8 @@ export function TenantSettingsForm({ tenantId, settings }: Props) {
       financial_year_start_month: String(
         settings?.financial_year_start_month ?? 1
       ),
+      new_member_contribution_start:
+        settings?.new_member_contribution_start ?? "joining_month",
       notification_policy: JSON.stringify(
         settings?.notification_policy ?? {},
         null,
@@ -112,6 +116,7 @@ export function TenantSettingsForm({ tenantId, settings }: Props) {
         timezone: values.timezone,
         locale: values.locale,
         financial_year_start_month: Number(values.financial_year_start_month),
+        new_member_contribution_start: values.new_member_contribution_start,
         notification_policy: values.notification_policy
           ? JSON.parse(values.notification_policy)
           : {},
@@ -194,6 +199,19 @@ export function TenantSettingsForm({ tenantId, settings }: Props) {
               })}
             </option>
           ))}
+        </NmSelect>
+      </NmField>
+
+      <NmField
+        label="New members start contributing"
+        hint="This default applies to future admissions. An admin can choose a different start month for an individual member."
+      >
+        <NmSelect
+          icon={CalendarDays}
+          {...register("new_member_contribution_start")}
+        >
+          <option value="joining_month">In the month they join</option>
+          <option value="next_month">Starting next month</option>
         </NmSelect>
       </NmField>
 

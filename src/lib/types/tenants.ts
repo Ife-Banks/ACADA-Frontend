@@ -17,6 +17,7 @@ export interface TenantSettings {
   timezone: string;
   locale: string;
   financial_year_start_month: number;
+  new_member_contribution_start: "joining_month" | "next_month";
   notification_policy: Record<string, unknown>;
 }
 

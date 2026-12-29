@@ -16,12 +16,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { User, Mail, Phone, Hash, Building2 } from "lucide-react";
+import { User, Mail, Phone, Hash, Building2, CalendarDays } from "lucide-react";
 import { toast } from "@/lib/action-feedback";
 import { NmSheet } from "@/components/app/shared/NmSheet";
 import {
   NmField,
   NmInput,
+  NmSelect,
   NmErrorBanner,
   NmSubmitButton,
   NmDivider,
@@ -40,6 +41,7 @@ const schema = z.object({
   phone:        z.string().max(32, "Phone number is too long — use international format like +234 801 234 5678.").optional(),
   employee_no:  z.string().optional(),
   department:   z.string().optional(),
+  contribution_start_mode: z.enum(["society_default", "joining_month", "next_month"]),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -60,7 +62,10 @@ export function AddMemberSheet({ open, onClose }: Props) {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { contribution_start_mode: "society_default" },
+  });
 
   const { mutate, isPending } = useMutation({
     mutationFn: createMember,
@@ -79,7 +84,7 @@ export function AddMemberSheet({ open, onClose }: Props) {
   });
 
   function handleClose() {
-    reset();
+    reset({ contribution_start_mode: "society_default" });
     setServerError(null);
     onClose();
   }
@@ -180,6 +185,17 @@ export function AddMemberSheet({ open, onClose }: Props) {
         </div>
 
         <NmDivider />
+
+        <NmField
+          label="Contribution start"
+          hint="The member is expected to pay the full monthly amount from the selected period. If the current cycle is already processing or closed, a joining-month start moves to next month."
+        >
+          <NmSelect icon={CalendarDays} {...register("contribution_start_mode")}>
+            <option value="society_default">Use society default</option>
+            <option value="joining_month">Month the member joins</option>
+            <option value="next_month">Month after the member joins</option>
+          </NmSelect>
+        </NmField>
 
         {/* ── Employment info ── */}
         <div>

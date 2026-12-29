@@ -93,4 +93,5 @@ export interface CreateMemberPayload {
   department?: string;
   faculty?: string;
   designation?: string;
+  contribution_start_mode?: "society_default" | "joining_month" | "next_month";
 }
