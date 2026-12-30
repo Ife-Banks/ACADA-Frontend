@@ -18,6 +18,7 @@ import {
   FileSignature,
   UserRound,
   ClipboardCheck,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RollLabel } from "@/components/motion/RollLabel";
@@ -25,7 +26,15 @@ import { SidebarBrand } from "./SidebarBrand";
 import { SidebarUserFooter } from "./SidebarUserFooter";
 import { PortalMobileNav } from "./PortalMobileNav";
 
-const NAV = [
+interface AdminNavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  group: string;
+  isPortalSwitch?: boolean;
+}
+
+const NAV: AdminNavItem[] = [
   // Admin-specific
   { label: "Members",           href: "/admin/members",       icon: Users,          group: "Society Admin" },
   { label: "Loan Products",     href: "/admin/loan-products", icon: Package,        group: "Society Admin" },
@@ -45,7 +54,7 @@ const NAV = [
   // surface their own contribution actions alongside officer tools.
   { label: "My Contributions", href: "/executive/contributions", icon: PiggyBank, group: "Member self-service" },
   { label: "Payment reports", href: "/executive/contribution-claims", icon: ClipboardCheck, group: "Executive" },
-  { label: "Member self-service", href: "/member/dashboard", icon: UserRound, group: "Member self-service" },
+  { label: "Member self-service", href: "/member/dashboard", icon: UserRound, group: "Member self-service", isPortalSwitch: true },
 ];
 
 export function AdminSidebar() {
@@ -54,7 +63,7 @@ export function AdminSidebar() {
 
   return (
     <div className="portal-nav-column">
-    <PortalMobileNav items={NAV.map(({ label, href, icon }) => ({ label, href, icon }))} subtitle="SOCIETY ADMIN" />
+    <PortalMobileNav items={NAV.map(({ label, href, icon, isPortalSwitch }) => ({ label, href, icon, isPortalSwitch }))} subtitle="SOCIETY ADMIN" />
     <aside className="hidden lg:flex flex-col w-64 min-h-screen bg-sidebar-bg text-sidebar-fg shrink-0">
       <SidebarBrand subtitle="PRESIDENT PORTAL" />
 
@@ -65,12 +74,13 @@ export function AdminSidebar() {
               {group}
             </p>
             <div className="space-y-0.5">
-              {NAV.filter((n) => n.group === group).map(({ label, href, icon: Icon }) => (
+              {NAV.filter((n) => n.group === group).map(({ label, href, icon: Icon, isPortalSwitch }) => (
                 <Link
                   key={href}
                   href={href}
                   className={cn(
                     "roll-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+                    isPortalSwitch && "portal-switch-link",
                     pathname.startsWith(href)
                       ? "bg-sidebar-active-bg text-sidebar-active-fg"
                       : "text-sidebar-fg hover:bg-sidebar-hover-bg"
