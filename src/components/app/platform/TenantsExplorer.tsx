@@ -403,6 +403,9 @@ export function TenantsExplorer() {
                             <span>{t.code}</span>
                             {t.institution_name && <><i>·</i>{t.institution_name}</>}
                           </p>
+                          <span className="mt-1 inline-flex w-fit rounded-full bg-brand-primary/10 px-2 py-0.5 text-[10px] font-semibold capitalize text-brand-primary">
+                            {t.cooperative_type.replaceAll("_", " ")}
+                          </span>
                         </div>
                       </Link>
                     </TableCell>

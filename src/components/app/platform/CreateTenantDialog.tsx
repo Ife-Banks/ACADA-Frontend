@@ -21,6 +21,7 @@ import {
   NmField,
   NmInput,
   NmTextarea,
+  NmSelect,
   NmErrorBanner,
 } from "@/components/app/shared/NmField";
 import { createTenant } from "@/lib/api/tenants";
@@ -35,6 +36,7 @@ const schema = z.object({
     .max(50, "Code is too long")
     .regex(/^[a-z0-9-]+$/, "Use lowercase letters, numbers and hyphens only"),
   name: z.string().trim().min(2, "Enter the society name"),
+  cooperative_type: z.enum(["academic", "workplace", "community", "savings_credit", "housing", "agricultural", "multipurpose", "other"]),
   institution_name: z.string().trim().optional(),
   description: z.string().trim().optional(),
   primary_contact_email: z
@@ -73,6 +75,7 @@ export function CreateTenantDialog({ open, onClose }: Props) {
 
   const {
     register,
+    watch,
     handleSubmit,
     reset,
     formState: { errors },
@@ -81,6 +84,7 @@ export function CreateTenantDialog({ open, onClose }: Props) {
     defaultValues: {
       code: "",
       name: "",
+      cooperative_type: "other",
       institution_name: "",
       description: "",
       primary_contact_email: "",
@@ -91,12 +95,19 @@ export function CreateTenantDialog({ open, onClose }: Props) {
       admin_last_name: "",
     },
   });
+  const cooperativeType = watch("cooperative_type");
+  const organisationLabel = cooperativeType === "academic"
+    ? "Parent institution"
+    : cooperativeType === "workplace"
+      ? "Parent organisation / employer"
+      : "Parent organisation (optional)";
 
   const { mutate, isPending } = useMutation({
     mutationFn: (values: FormValues) =>
       createTenant({
         code: values.code.toLowerCase(),
         name: values.name,
+        cooperative_type: values.cooperative_type,
         description: values.description || undefined,
         primary_contact_email: values.primary_contact_email,
         primary_contact_phone: values.primary_contact_phone || undefined,
@@ -172,13 +183,26 @@ export function CreateTenantDialog({ open, onClose }: Props) {
           </NmField>
         </div>
 
+        <NmField label="Cooperative type" error={errors.cooperative_type?.message} required>
+          <NmSelect {...register("cooperative_type")}>
+            <option value="academic">Academic / institutional</option>
+            <option value="workplace">Workplace / staff</option>
+            <option value="community">Community</option>
+            <option value="savings_credit">Savings and credit</option>
+            <option value="housing">Housing</option>
+            <option value="agricultural">Agricultural</option>
+            <option value="multipurpose">Multipurpose</option>
+            <option value="other">Other</option>
+          </NmSelect>
+        </NmField>
+
         <NmField
-          label="Institution"
+          label={organisationLabel}
           error={errors.institution_name?.message}
-          hint="Optional — the parent university or organisation."
+          hint="Optional — enter the university, employer, community, or umbrella organisation if applicable."
         >
           <NmInput
-            placeholder="e.g. University of Ibadan"
+            placeholder={cooperativeType === "academic" ? "e.g. University of Ibadan" : cooperativeType === "workplace" ? "e.g. Ibadan Manufacturing Ltd." : "e.g. Community name or parent organisation"}
             error={!!errors.institution_name}
             {...register("institution_name")}
           />

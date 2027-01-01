@@ -30,6 +30,7 @@ import {
 import { createMember } from "@/lib/api/members";
 import { ApiError } from "@/lib/api/client";
 import { qk } from "@/lib/query-keys";
+import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 
 /* ─── Schema ───────────────────────────────────────────────────── */
@@ -39,6 +40,7 @@ const schema = z.object({
   last_name:    z.string().min(1, "Last name is required"),
   email:        z.string().min(1, "Email is required").email("Enter a valid email"),
   phone:        z.string().max(32, "Phone number is too long — use international format like +234 801 234 5678.").optional(),
+  member_no:    z.string().optional(),
   employee_no:  z.string().optional(),
   department:   z.string().optional(),
   contribution_start_mode: z.enum(["society_default", "joining_month", "next_month"]),
@@ -56,6 +58,12 @@ interface Props {
 export function AddMemberSheet({ open, onClose }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const { tenant } = useAuth();
+  const isAcademic = tenant?.cooperative_type === "academic";
+  const isWorkplace = tenant?.cooperative_type === "workplace";
+  const usesEmployeeId = isAcademic || isWorkplace;
+  const unitLabel = isAcademic ? "Department" : isWorkplace ? "Department / unit" : "Branch / group / unit";
+  const unitPlaceholder = isAcademic ? "e.g. Engineering" : isWorkplace ? "e.g. Operations" : "e.g. Central branch or farming group";
 
   const {
     register,
@@ -160,7 +168,7 @@ export function AddMemberSheet({ open, onClose }: Props) {
               <NmInput
                 icon={Mail}
                 type="email"
-                placeholder="ade.balogun@university.edu.ng"
+                placeholder="ade.balogun@example.com"
                 autoComplete="email"
                 error={!!errors.email}
                 {...register("email")}
@@ -197,29 +205,40 @@ export function AddMemberSheet({ open, onClose }: Props) {
           </NmSelect>
         </NmField>
 
-        {/* ── Employment info ── */}
+        {/* ── Cooperative-specific member details ── */}
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
-            Employment details{" "}
+            {usesEmployeeId ? "Employment details" : "Cooperative membership details"}{" "}
             <span className="normal-case font-normal text-muted-foreground/70">
               (optional — can be added later via profile)
             </span>
           </p>
           <div className="flex flex-col gap-4">
-            <NmField label="Employee number" error={errors.employee_no?.message}>
-              <NmInput
-                icon={Hash}
-                type="text"
-                placeholder="EMP-00123"
-                {...register("employee_no")}
-              />
-            </NmField>
+            {usesEmployeeId ? (
+              <NmField label="Employee number" error={errors.employee_no?.message}>
+                <NmInput
+                  icon={Hash}
+                  type="text"
+                  placeholder="e.g. EMP-00123"
+                  {...register("employee_no")}
+                />
+              </NmField>
+            ) : (
+              <NmField label="Member number" error={errors.member_no?.message}>
+                <NmInput
+                  icon={Hash}
+                  type="text"
+                  placeholder="e.g. MEM-00123"
+                  {...register("member_no")}
+                />
+              </NmField>
+            )}
 
-            <NmField label="Department" error={errors.department?.message}>
+            <NmField label={unitLabel} error={errors.department?.message}>
               <NmInput
                 icon={Building2}
                 type="text"
-                placeholder="Faculty of Engineering"
+                placeholder={unitPlaceholder}
                 {...register("department")}
               />
             </NmField>

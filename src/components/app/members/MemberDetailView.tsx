@@ -125,7 +125,9 @@ export function MemberDetailView({
   memberId: string;
   initialEditProfile?: boolean;
 }) {
-  const { hasRole } = useAuth();
+  const { hasRole, tenant } = useAuth();
+  const isAcademic = tenant?.cooperative_type === "academic";
+  const usesEmployeeId = isAcademic || tenant?.cooperative_type === "workplace";
   const canManage = hasRole("SOCIETY_ADMIN");
 
   const [roleMember, setRoleMember] = useState<Member | null>(null);
@@ -234,19 +236,17 @@ export function MemberDetailView({
                 <DetailRow icon={Phone} label="Phone" value={memberData!.user.phone} />
                 <DetailRow
                   icon={Hash}
-                  label="Employee no."
-                  value={profileData?.employee_no && `EMP · ${profileData.employee_no}`}
+                  label={usesEmployeeId ? "Employee no." : "Member no."}
+                  value={usesEmployeeId
+                    ? profileData?.employee_no && `EMP · ${profileData.employee_no}`
+                    : (profileData?.member_no || profileData?.employee_no) && `MEM · ${profileData?.member_no || profileData?.employee_no}`}
                 />
                 <DetailRow
                   icon={Building2}
-                  label="Department"
+                  label={isAcademic ? "Department" : tenant?.cooperative_type === "workplace" ? "Department / unit" : "Branch / group / unit"}
                   value={profileData?.department}
                 />
-                <DetailRow
-                  icon={Building2}
-                  label="Faculty"
-                  value={profileData?.faculty}
-                />
+                {isAcademic && <DetailRow icon={Building2} label="Faculty" value={profileData?.faculty} />}
                 <DetailRow
                   icon={ShieldCheck}
                   label="Designation"
@@ -256,7 +256,7 @@ export function MemberDetailView({
 
               <div className="rounded-xl border border-border bg-muted/25 p-4 mt-2 flex flex-col gap-4">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                  Emergency & payroll (if provided)
+                  Additional member details (if provided)
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
                   <DetailRow

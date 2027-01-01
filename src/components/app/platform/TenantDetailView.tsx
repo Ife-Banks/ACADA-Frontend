@@ -29,16 +29,17 @@ import { toast } from "@/lib/action-feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { NmDialog } from "@/components/app/shared/NmDialog";
-import { NmErrorBanner } from "@/components/app/shared/NmField";
+import { NmErrorBanner, NmSelect } from "@/components/app/shared/NmField";
 import { useTenant } from "@/hooks/useTenants";
 import {
   activateTenant,
   deactivateTenant,
   suspendTenant,
+  updateTenant,
 } from "@/lib/api/tenants";
 import { qk } from "@/lib/query-keys";
 import { ApiError } from "@/lib/api/client";
-import type { TenantStatus } from "@/lib/types";
+import type { CooperativeType, TenantStatus } from "@/lib/types";
 import { OnboardingBadge, TenantStatusBadge } from "./PlatformBadges";
 import { TenantBrandingForm } from "./TenantBrandingForm";
 import { TenantSettingsForm } from "./TenantSettingsForm";
@@ -104,6 +105,18 @@ export function TenantDetailView({ id }: { id: string }) {
           ? err.messages[0] ?? "Could not update the society status."
           : "Could not update the society status."
       );
+    },
+  });
+
+  const typeMutation = useMutation({
+    mutationFn: (cooperative_type: CooperativeType) => updateTenant(id, { cooperative_type }),
+    onSuccess: () => {
+      toast.success("Cooperative type updated.");
+      queryClient.invalidateQueries({ queryKey: qk.tenants.root });
+      queryClient.invalidateQueries({ queryKey: qk.tenants.detail(id) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiError ? err.messages[0] ?? "Could not update cooperative type." : "Could not update cooperative type.");
     },
   });
 
@@ -187,7 +200,7 @@ export function TenantDetailView({ id }: { id: string }) {
                 <OnboardingBadge state={t.onboarding_state} />
               </div>
               <p className="platform-tenant-meta">
-                {t.code}
+                {t.code} · {t.cooperative_type.replaceAll("_", " ")}
                 {t.institution_name ? ` · ${t.institution_name}` : ""}
               </p>
               {t.description && (
@@ -256,7 +269,28 @@ export function TenantDetailView({ id }: { id: string }) {
               <Info icon={Building2} label="Society code" value={t.code} />
               <Info
                 icon={Building2}
-                label="Institution"
+                label="Cooperative type"
+                value={
+                  <NmSelect
+                    aria-label="Cooperative type"
+                    value={t.cooperative_type}
+                    disabled={typeMutation.isPending}
+                    onChange={(event) => typeMutation.mutate(event.target.value as CooperativeType)}
+                  >
+                    <option value="academic">Academic / institutional</option>
+                    <option value="workplace">Workplace / staff</option>
+                    <option value="community">Community</option>
+                    <option value="savings_credit">Savings and credit</option>
+                    <option value="housing">Housing</option>
+                    <option value="agricultural">Agricultural</option>
+                    <option value="multipurpose">Multipurpose</option>
+                    <option value="other">Other</option>
+                  </NmSelect>
+                }
+              />
+              <Info
+                icon={Building2}
+                label={t.cooperative_type === "academic" ? "Parent institution" : "Parent organisation"}
                 value={t.institution_name}
               />
               <Info icon={Mail} label="Contact email" value={t.primary_contact_email} />

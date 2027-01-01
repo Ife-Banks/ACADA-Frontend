@@ -20,6 +20,7 @@ export interface TenantInfo {
   id: string;
   code: string;
   name: string;
+  cooperative_type?: import("./tenants").CooperativeType;
 }
 
 /** Shape returned by POST /api/v1/auth/login/ */
@@ -41,6 +42,7 @@ export interface MeResponse extends AuthUser {
     tenant_id: string;
     tenant_code: string;
     tenant_name: string;
+    cooperative_type?: import("./tenants").CooperativeType;
     role: UserRole;
     role_name: string;
   }>;

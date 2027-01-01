@@ -5,7 +5,7 @@
  *
  * POST /members/import/ (multipart). Expected columns:
  *   email, first_name, last_name            (required)
- *   phone, role_code, employee_no, payroll_no, department, faculty, designation,
+ *   phone, role_code, member_no, employee_no, payroll_no, department, faculty, designation,
  *   contribution_start_mode (optional: society_default, joining_month, next_month)
  *
  * Each row goes through the same invite flow as "Add member" — new accounts
@@ -24,7 +24,7 @@ import { ApiError } from "@/lib/api/client";
 
 const REQUIRED_COLUMNS = "email, first_name, last_name";
 const OPTIONAL_COLUMNS =
-  "phone, role_code, employee_no, payroll_no, department, faculty, designation, contribution_start_mode";
+  "phone, role_code, member_no, employee_no, payroll_no, department, faculty, designation, contribution_start_mode";
 
 interface Props {
   open: boolean;

@@ -7,6 +7,7 @@ export type EmploymentStatus = "active" | "on_leave" | "retired" | "terminated";
 
 export interface MemberProfile {
   id: string;
+  member_no: string;
   employee_no: string;
   payroll_no: string;
   department: string;
@@ -89,6 +90,7 @@ export interface CreateMemberPayload {
   last_name: string;
   phone?: string;
   role_code?: string;
+  member_no?: string;
   employee_no?: string;
   payroll_no?: string;
   department?: string;

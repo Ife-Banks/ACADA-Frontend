@@ -4,6 +4,15 @@
 
 export type TenantStatus = "active" | "suspended" | "deactivated";
 export type OnboardingState = "pending" | "configuring" | "importing" | "active";
+export type CooperativeType =
+  | "academic"
+  | "workplace"
+  | "community"
+  | "savings_credit"
+  | "housing"
+  | "agricultural"
+  | "multipurpose"
+  | "other";
 
 export interface TenantBranding {
   logo_url: string;
@@ -36,6 +45,7 @@ export interface TenantSummary {
   id: string;
   code: string;
   name: string;
+  cooperative_type: CooperativeType;
   status: TenantStatus;
   onboarding_state: OnboardingState;
   institution_name: string;
@@ -83,6 +93,7 @@ export interface TenantOnboarding {
 export interface CreateTenantPayload {
   code: string;
   name: string;
+  cooperative_type: CooperativeType;
   description?: string;
   primary_contact_email: string;
   primary_contact_phone?: string;

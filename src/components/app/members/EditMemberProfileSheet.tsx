@@ -47,6 +47,7 @@ const schema = z.object({
   last_name: z.string().trim().min(1, "Enter a last name.").max(100),
   email: z.string().trim().email("Enter a valid email address."),
   phone: z.string().max(32, "Phone number is too long — use international format like +234 801 234 5678."),
+  member_no: z.string().optional(),
   employee_no: z.string().optional(),
   payroll_no: z.string().optional(),
   department: z.string().optional(),
@@ -70,6 +71,7 @@ function toFormValue(profile: MemberProfile | null, member: Member): FormValues 
       last_name: member.user.last_name,
       email: member.user.email,
       phone: member.user.phone ?? "",
+      member_no: "",
       employment_status: "active",
       date_of_birth: "",
       joined_at: "",
@@ -80,6 +82,7 @@ function toFormValue(profile: MemberProfile | null, member: Member): FormValues 
     last_name: member.user.last_name,
     email: member.user.email,
     phone: member.user.phone ?? "",
+    member_no: profile.member_no ?? "",
     employee_no: profile.employee_no ?? "",
     payroll_no: profile.payroll_no ?? "",
     department: profile.department ?? "",
@@ -115,6 +118,10 @@ export function EditMemberProfileSheet({
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { tenant } = useAuth();
+  const isAcademic = tenant?.cooperative_type === "academic";
+  const isWorkplace = tenant?.cooperative_type === "workplace";
+  const usesEmployeeId = isAcademic || isWorkplace;
+  const unitLabel = isAcademic ? "Department" : isWorkplace ? "Department / unit" : "Branch / group / unit";
 
   const {
     register,
@@ -171,7 +178,7 @@ export function EditMemberProfileSheet({
       open={open}
       onClose={handleClose}
       title="Edit member details"
-      description={`Correct personal, employment, payroll, and banking details for ${member.user.full_name}.`}
+      description={`Correct personal and cooperative membership details for ${member.user.full_name}.`}
       width="sm:max-w-2xl"
       footer={
         <NmSubmitButton
@@ -227,64 +234,57 @@ export function EditMemberProfileSheet({
         {/* ── Employment & payroll ── */}
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
-            Employment & payroll
+            {usesEmployeeId ? "Employment & payroll" : "Cooperative membership details"}
           </p>
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <NmField label="Employee number" error={errors.employee_no?.message}>
-                <NmInput
-                  icon={Hash}
-                  type="text"
-                  placeholder="EMP-00123"
-                  {...register("employee_no")}
-                />
-              </NmField>
-              <NmField label="Payroll number" error={errors.payroll_no?.message}>
-                <NmInput
-                  icon={Hash}
-                  type="text"
-                  placeholder="PAY-00456"
-                  {...register("payroll_no")}
-                />
-              </NmField>
+              {usesEmployeeId ? (
+                <NmField label="Employee number" error={errors.employee_no?.message}>
+                  <NmInput icon={Hash} type="text" placeholder="EMP-00123" {...register("employee_no")} />
+                </NmField>
+              ) : (
+                <NmField label="Member number" error={errors.member_no?.message}>
+                  <NmInput icon={Hash} type="text" placeholder="MEM-00123" {...register("member_no")} />
+                </NmField>
+              )}
+              {usesEmployeeId && (
+                <NmField label="Payroll number" error={errors.payroll_no?.message}>
+                  <NmInput icon={Hash} type="text" placeholder="PAY-00456" {...register("payroll_no")} />
+                </NmField>
+              )}
             </div>
 
-            <NmField label="Department" error={errors.department?.message}>
+            <NmField label={unitLabel} error={errors.department?.message}>
               <NmInput
                 icon={Building2}
                 type="text"
-                placeholder="Faculty of Engineering"
+                placeholder={isAcademic ? "e.g. Engineering" : isWorkplace ? "e.g. Operations" : "e.g. Central branch or farming group"}
                 {...register("department")}
               />
             </NmField>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <NmField label="Faculty" error={errors.faculty?.message}>
-                <NmInput
-                  icon={Building2}
-                  type="text"
-                  placeholder="Faculty of Sciences"
-                  {...register("faculty")}
-                />
-              </NmField>
-              <NmField label="Designation" error={errors.designation?.message}>
+              {isAcademic && <NmField label="Faculty" error={errors.faculty?.message}>
+                <NmInput icon={Building2} type="text" placeholder="e.g. Sciences" {...register("faculty")} />
+              </NmField>}
+              <NmField label={usesEmployeeId ? "Designation" : "Role / position"} error={errors.designation?.message}>
                 <NmInput
                   icon={ShieldCheck}
                   type="text"
-                  placeholder="Senior Lecturer"
+                  placeholder={isAcademic ? "e.g. Senior Lecturer" : isWorkplace ? "e.g. Manager" : "e.g. Committee chair"}
                   {...register("designation")}
                 />
               </NmField>
             </div>
 
-            <NmField label="Employment status" error={errors.employment_status?.message} required>
+            {usesEmployeeId && <NmField label="Employment status" error={errors.employment_status?.message} required>
               <NmSelect {...register("employment_status")}>
                 <option value="active">Active</option>
                 <option value="on_leave">On leave</option>
                 <option value="retired">Retired</option>
                 <option value="terminated">Terminated</option>
               </NmSelect>
-            </NmField>
+            </NmField>}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <NmField label="Date of birth" error={errors.date_of_birth?.message}>

@@ -156,6 +156,7 @@ export function MembersExplorer() {
       return (
         m.user.full_name.toLowerCase().includes(term) ||
         m.user.email.toLowerCase().includes(term) ||
+        (m.profile?.member_no ?? "").toLowerCase().includes(term) ||
         (m.profile?.employee_no ?? "").toLowerCase().includes(term)
       );
     });
